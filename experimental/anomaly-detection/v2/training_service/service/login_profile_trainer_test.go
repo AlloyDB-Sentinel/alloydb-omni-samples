@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/google/go-cmp/cmp"
+	"google.golang.org/protobuf/types/known/durationpb"
 
 	genpb "github.com/GoogleCloudPlatform/alloydb-omni-samples/experimental/anomaly-detection/v1/generator/proto"
 	modelpb "github.com/GoogleCloudPlatform/alloydb-omni-samples/experimental/anomaly-detection/v2/common/proto"
@@ -206,6 +207,100 @@ func TestLoginProfileTrainerSetTrainingPeriodRejectsEmptyPeriod(t *testing.T) {
 	if err := trainer.SetTrainingPeriod(1000, 1000); err == nil {
 		t.Errorf("SetTrainingPeriod(1000, 1000) error = nil, want error")
 	}
+}
+
+func TestLoginProfileTrainerWindowStats(t *testing.T) {
+	config := &modelpb.LoginProfileTrainingConfig{}
+	config.SetIgnoredDbUsers([]string{"alloydbadmin"})
+	config.SetWindows([]*modelpb.LoginWindowConfig{
+		newWindowConfig(modelpb.LoginWindowSignal_LOGIN_WINDOW_SIGNAL_FAILED_LOGINS_PER_ADDRESS, 15*time.Minute),
+		newWindowConfig(modelpb.LoginWindowSignal_LOGIN_WINDOW_SIGNAL_SUCCESSFUL_LOGINS, time.Hour),
+		newWindowConfig(modelpb.LoginWindowSignal_LOGIN_WINDOW_SIGNAL_DROPPED_CONNECTIONS_PER_ADDRESS, time.Hour),
+	})
+	trainer, err := NewLoginProfileTrainer(config)
+	if err != nil {
+		t.Fatalf("NewLoginProfileTrainer() error = %v", err)
+	}
+	events := []*genpb.ConnectionEvent{
+		newConnectionEvent(1*time.Minute, "10.20.0.11", "alice", authFailed),
+		newConnectionEvent(2*time.Minute, "10.20.0.11", "alice", authFailed),
+		newConnectionEvent(3*time.Minute, "10.20.0.11", "alice", authorized),
+		// Ignored, so it must not reach any window.
+		newConnectionEvent(4*time.Minute, "127.0.0.1", "alloydbadmin", authFailed),
+		newConnectionEvent(30*time.Minute, "10.20.0.11", "alice", authFailed),
+		newConnectionEvent(40*time.Minute, "10.20.0.12", "bob", authorized),
+	}
+	for _, event := range events {
+		if err := trainer.Count(event); err != nil {
+			t.Fatalf("Count() error = %v", err)
+		}
+	}
+	windowStats := trainer.BuildModel().GetLoginProfile().GetModelData().GetWindowStats()
+	if len(windowStats) != 3 {
+		t.Fatalf("window_stats has %d entries, want 3", len(windowStats))
+	}
+
+	// alice's failures from 10.20.0.11 read 1, 2, then 1 again after the first two left the 15-minute window.
+	failedPerAddress := windowStats[0]
+	if failedPerAddress.GetWindow().GetSignal() != modelpb.LoginWindowSignal_LOGIN_WINDOW_SIGNAL_FAILED_LOGINS_PER_ADDRESS {
+		t.Errorf("window_stats[0] signal = %v, want FAILED_LOGINS_PER_ADDRESS", failedPerAddress.GetWindow().GetSignal())
+	}
+	if failedPerAddress.GetObservationCount() != 3 || failedPerAddress.GetMax() != 2 {
+		t.Errorf("failed logins per address stats = %v, want 3 observations and max 2", failedPerAddress)
+	}
+	if want := 4.0 / 3.0; math.Abs(failedPerAddress.GetMean()-want) > 1e-9 {
+		t.Errorf("failed logins per address mean = %v, want %v", failedPerAddress.GetMean(), want)
+	}
+	if want := math.Sqrt(2.0 / 9.0); math.Abs(failedPerAddress.GetStdDev()-want) > 1e-9 {
+		t.Errorf("failed logins per address std_dev = %v, want %v", failedPerAddress.GetStdDev(), want)
+	}
+
+	// Successful logins database-wide read 1, then 2 within the hour.
+	if successful := windowStats[1]; successful.GetObservationCount() != 2 || successful.GetMean() != 1.5 || successful.GetMax() != 2 {
+		t.Errorf("successful logins stats = %v, want 2 observations, mean 1.5, max 2", successful)
+	}
+	// No dropped connections in training: the window is kept with zero observations.
+	if droppedStats := windowStats[2]; droppedStats.GetObservationCount() != 0 || droppedStats.GetMax() != 0 {
+		t.Errorf("dropped connections stats = %v, want no observations", droppedStats)
+	}
+}
+
+func TestLoginProfileTrainerCountRejectsOutOfOrderEvents(t *testing.T) {
+	config := &modelpb.LoginProfileTrainingConfig{}
+	config.SetWindows([]*modelpb.LoginWindowConfig{
+		newWindowConfig(modelpb.LoginWindowSignal_LOGIN_WINDOW_SIGNAL_SUCCESSFUL_LOGINS, time.Hour),
+	})
+	trainer, err := NewLoginProfileTrainer(config)
+	if err != nil {
+		t.Fatalf("NewLoginProfileTrainer() error = %v", err)
+	}
+	if err := trainer.Count(newConnectionEvent(2*time.Hour, "10.20.0.11", "alice", authorized)); err != nil {
+		t.Fatalf("Count() error = %v", err)
+	}
+	if err := trainer.Count(newConnectionEvent(1*time.Hour, "10.20.0.12", "bob", authorized)); err == nil {
+		t.Errorf("Count() error = nil, want error for an out-of-order event")
+	}
+	// The rejected event is not counted anywhere.
+	if users := trainer.BuildModel().GetLoginProfile().GetModelData().GetSeenDbUsers(); len(users) != 1 {
+		t.Errorf("seen_db_users = %v, want only alice", users)
+	}
+}
+
+func TestNewLoginProfileTrainerRejectsInvalidWindow(t *testing.T) {
+	config := &modelpb.LoginProfileTrainingConfig{}
+	config.SetWindows([]*modelpb.LoginWindowConfig{
+		newWindowConfig(modelpb.LoginWindowSignal_LOGIN_WINDOW_SIGNAL_UNSPECIFIED, time.Hour),
+	})
+	if _, err := NewLoginProfileTrainer(config); err == nil {
+		t.Errorf("NewLoginProfileTrainer() error = nil, want error for an unspecified window signal")
+	}
+}
+
+func newWindowConfig(signal modelpb.LoginWindowSignal, window time.Duration) *modelpb.LoginWindowConfig {
+	windowConfig := &modelpb.LoginWindowConfig{}
+	windowConfig.SetSignal(signal)
+	windowConfig.SetWindow(durationpb.New(window))
+	return windowConfig
 }
 
 func TestLoginProfileTrainerEmpty(t *testing.T) {

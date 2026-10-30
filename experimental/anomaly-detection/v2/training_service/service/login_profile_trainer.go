@@ -10,6 +10,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	genpb "github.com/GoogleCloudPlatform/alloydb-omni-samples/experimental/anomaly-detection/v1/generator/proto"
+	"github.com/GoogleCloudPlatform/alloydb-omni-samples/experimental/anomaly-detection/v2/common"
 	modelpb "github.com/GoogleCloudPlatform/alloydb-omni-samples/experimental/anomaly-detection/v2/common/proto"
 )
 
@@ -36,6 +37,10 @@ type LoginProfileTrainer struct {
 	// Distinct users that tried to log in from each address in each absolute hour.
 	usersByAddressHour map[addressHourKey]map[string]bool
 
+	// Sliding windows from config.windows, and the values each one took during training.
+	windowTracker      *common.LoginWindowTracker
+	windowAccumulators []windowValueAccumulator
+
 	totalLogEntriesProcessed int64
 	minTimestampMs           int64
 	maxTimestampMs           int64
@@ -58,6 +63,35 @@ type hourlyConnectionCounts struct {
 	successfulLogins   int64
 	failedLogins       int64
 	droppedConnections int64
+}
+
+// windowValueAccumulator keeps a running mean, spread and maximum of one window's values (Welford's method).
+type windowValueAccumulator struct {
+	observationCount             int64
+	mean                         float64
+	runningSquaredDifferencesSum float64
+	max                          int64
+}
+
+func (a *windowValueAccumulator) add(value int64) {
+	a.observationCount++
+	delta := float64(value) - a.mean
+	a.mean += delta / float64(a.observationCount)
+	a.runningSquaredDifferencesSum += delta * (float64(value) - a.mean)
+	a.max = max(a.max, value)
+}
+
+// toWindowStats returns the accumulated values with the population standard deviation.
+func (a windowValueAccumulator) toWindowStats(windowConfig *modelpb.LoginWindowConfig) *modelpb.LoginWindowStats {
+	stats := &modelpb.LoginWindowStats{}
+	stats.SetWindow(windowConfig)
+	stats.SetObservationCount(a.observationCount)
+	if a.observationCount > 0 {
+		stats.SetMean(a.mean)
+		stats.SetStdDev(math.Sqrt(a.runningSquaredDifferencesSum / float64(a.observationCount)))
+		stats.SetMax(a.max)
+	}
+	return stats
 }
 
 type addressHourKey struct {
@@ -90,6 +124,12 @@ func NewLoginProfileTrainer(config *modelpb.LoginProfileTrainingConfig) (*LoginP
 		}
 		trainer.ignoredClientRanges = append(trainer.ignoredClientRanges, prefix.Masked())
 	}
+	windowTracker, err := common.NewLoginWindowTracker(config.GetWindows())
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrInvalidArgument, err)
+	}
+	trainer.windowTracker = windowTracker
+	trainer.windowAccumulators = make([]windowValueAccumulator, len(config.GetWindows()))
 	return trainer, nil
 }
 
@@ -106,11 +146,20 @@ func (t *LoginProfileTrainer) SetTrainingPeriod(startMs, endMs int64) error {
 }
 
 // Count adds one connection event to the profile. Ignored users and addresses are skipped.
-// The current method does not support concurrent calls.
-func (t *LoginProfileTrainer) Count(event *genpb.ConnectionEvent) {
+// Events must arrive in time order, because the sliding windows depend on it; an out-of-order event
+// is an error and is not counted. The current method does not support concurrent calls.
+func (t *LoginProfileTrainer) Count(event *genpb.ConnectionEvent) error {
 	if t.isIgnored(event) {
-		return
+		return nil
 	}
+	windowObservations, err := t.windowTracker.Observe(event)
+	if err != nil {
+		return err
+	}
+	for _, observation := range windowObservations {
+		t.windowAccumulators[observation.WindowIndex].add(observation.Value)
+	}
+
 	timestampMs := event.GetTimestampMs()
 	t.totalLogEntriesProcessed++
 	t.minTimestampMs = min(t.minTimestampMs, timestampMs)
@@ -147,6 +196,7 @@ func (t *LoginProfileTrainer) Count(event *genpb.ConnectionEvent) {
 		}
 		usersFromAddress[event.GetDbUser()] = true
 	}
+	return nil
 }
 
 // isIgnored reports whether an event comes from an ignored user or address, e.g. the health agent.
@@ -215,6 +265,12 @@ func (t *LoginProfileTrainer) BuildModel() *modelpb.Model {
 		maxDistinctUsers = max(maxDistinctUsers, int64(len(usersFromAddress)))
 	}
 	profile.SetMaxDistinctUsersPerAddressPerHour(maxDistinctUsers)
+
+	var windowStats []*modelpb.LoginWindowStats
+	for windowIndex, windowConfig := range t.config.GetWindows() {
+		windowStats = append(windowStats, t.windowAccumulators[windowIndex].toWindowStats(windowConfig))
+	}
+	profile.SetWindowStats(windowStats)
 
 	if t.hasTrainingPeriod || t.totalLogEntriesProcessed > 0 {
 		firstHour := floorDiv(t.minTimestampMs, millisecondsPerHour)

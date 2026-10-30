@@ -118,7 +118,9 @@ func countTrainingEvents(reader *bufio.Reader, trainer *service.LoginProfileTrai
 		if trainingEndMs > 0 && event.GetTimestampMs() >= trainingEndMs {
 			return eventCount, fmt.Errorf("connection event %d at %d is at or after the training end %d; pass only the training split", eventCount, event.GetTimestampMs(), trainingEndMs)
 		}
-		trainer.Count(event)
+		if err := trainer.Count(event); err != nil {
+			return eventCount, fmt.Errorf("connection event %d: %w", eventCount, err)
+		}
 		eventCount++
 	}
 }

@@ -145,6 +145,9 @@ message LoginProfileModel {
 
   // Number of one-hour buckets the hourly stats were computed over.
   int64 training_hours = 8;
+
+  // One entry per window in LoginProfileTrainingConfig.windows, same order.
+  repeated LoginWindowStats window_stats = 9;
 }
 
 message LoginProfileTrainingConfig {
@@ -153,6 +156,55 @@ message LoginProfileTrainingConfig {
 
   // Client ranges skipped entirely, e.g. "127.0.0.0/8".
   repeated string ignored_client_cidrs = 2;
+
+  // Sliding windows to track. The profile stores training stats for each, and
+  // detection uses the same windows, so both sides measure the same thing.
+  // A signal may appear more than once with different window lengths.
+  repeated LoginWindowConfig windows = 3;
+}
+
+// What a sliding window counts, and which connection events it counts.
+enum LoginWindowSignal {
+  LOGIN_WINDOW_SIGNAL_UNSPECIFIED = 0;
+
+  // Failed logins across the whole database.
+  LOGIN_WINDOW_SIGNAL_FAILED_LOGINS = 1;
+
+  // Failed logins from one client address.
+  LOGIN_WINDOW_SIGNAL_FAILED_LOGINS_PER_ADDRESS = 2;
+
+  // Distinct usernames tried from one client address, failed or not.
+  LOGIN_WINDOW_SIGNAL_DISTINCT_USERS_PER_ADDRESS = 3;
+
+  // All connections from one client address, whatever the outcome.
+  LOGIN_WINDOW_SIGNAL_CONNECTIONS_PER_ADDRESS = 4;
+
+  // Connections from one client address that closed before authenticating.
+  LOGIN_WINDOW_SIGNAL_DROPPED_CONNECTIONS_PER_ADDRESS = 5;
+
+  // Successful logins across the whole database.
+  LOGIN_WINDOW_SIGNAL_SUCCESSFUL_LOGINS = 6;
+}
+
+message LoginWindowConfig {
+  LoginWindowSignal signal = 1;
+
+  // Trailing time span counted, e.g. 15 minutes. At least 1ms.
+  google.protobuf.Duration window = 2;
+}
+
+// Training values of one sliding window. A value is recorded at every
+// training event the window counts, so these describe what the window looked
+// like at the moments detection will check it.
+message LoginWindowStats {
+  LoginWindowConfig window = 1;
+
+  // Number of training events the window counted.
+  int64 observation_count = 2;
+
+  double mean = 3;
+  double std_dev = 4;
+  int64 max = 5;
 }
 
 message LoginProfileScenario {

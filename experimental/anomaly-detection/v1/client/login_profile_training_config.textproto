@@ -12,3 +12,41 @@ ignored_db_users: "alloydbadmin"
 # Local connections from the database host itself.
 ignored_client_cidrs: "127.0.0.0/8"
 ignored_client_cidrs: "::1/128"
+
+# Sliding windows. Each counts one kind of event over a trailing time span, in
+# training and later in detection. Change a window length here to try a
+# different one; list the same signal twice to compare two lengths in one run.
+
+# Failed logins across the whole database: catches burst password guessing.
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_FAILED_LOGINS
+  window { seconds: 900 }
+}
+
+# Failed logins from one address: catches one source guessing passwords.
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_FAILED_LOGINS_PER_ADDRESS
+  window { seconds: 900 }
+}
+
+# Distinct usernames tried from one address: catches password spraying.
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_DISTINCT_USERS_PER_ADDRESS
+  window { seconds: 3600 }
+}
+
+# All connections and dropped connections from one address: catch scanners.
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_CONNECTIONS_PER_ADDRESS
+  window { seconds: 3600 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_DROPPED_CONNECTIONS_PER_ADDRESS
+  window { seconds: 3600 }
+}
+
+# Successful logins across the whole database: catches a sudden login spike.
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_SUCCESSFUL_LOGINS
+  window { seconds: 3600 }
+}
