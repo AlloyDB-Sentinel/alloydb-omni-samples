@@ -42,7 +42,7 @@ func newTestTrainer(t *testing.T) *service.LoginProfileTrainer {
 
 func TestCountTrainingEvents(t *testing.T) {
 	trainer := newTestTrainer(t)
-	eventCount, err := countTrainingEvents(encodeAuthorizedLogins(t, 1000, 2000, 3000), trainer, 5000)
+	eventCount, err := countTrainingEvents(encodeAuthorizedLogins(t, 1000, 2000, 3000), trainer, 1000, 5000)
 	if err != nil {
 		t.Fatalf("countTrainingEvents() error = %v", err)
 	}
@@ -56,13 +56,19 @@ func TestCountTrainingEvents(t *testing.T) {
 
 func TestCountTrainingEventsRejectsEventsAfterTrainingEnd(t *testing.T) {
 	// The event at 5000 is exactly at the training end, so it belongs to validation.
-	if _, err := countTrainingEvents(encodeAuthorizedLogins(t, 1000, 5000), newTestTrainer(t), 5000); err == nil {
+	if _, err := countTrainingEvents(encodeAuthorizedLogins(t, 1000, 5000), newTestTrainer(t), 0, 5000); err == nil {
 		t.Errorf("countTrainingEvents() error = nil, want error for an event at the training end")
 	}
 }
 
-func TestCountTrainingEventsWithoutTrainingEnd(t *testing.T) {
-	eventCount, err := countTrainingEvents(encodeAuthorizedLogins(t, 1000, 9000), newTestTrainer(t), 0)
+func TestCountTrainingEventsRejectsEventsBeforeTrainingStart(t *testing.T) {
+	if _, err := countTrainingEvents(encodeAuthorizedLogins(t, 999, 2000), newTestTrainer(t), 1000, 5000); err == nil {
+		t.Errorf("countTrainingEvents() error = nil, want error for an event before the training start")
+	}
+}
+
+func TestCountTrainingEventsWithoutTrainingPeriod(t *testing.T) {
+	eventCount, err := countTrainingEvents(encodeAuthorizedLogins(t, 1000, 9000), newTestTrainer(t), 0, 0)
 	if err != nil || eventCount != 2 {
 		t.Errorf("countTrainingEvents() = %d, %v, want 2, nil", eventCount, err)
 	}
@@ -103,7 +109,7 @@ func TestLoadExampleTrainingConfig(t *testing.T) {
 
 func TestWriteProfile(t *testing.T) {
 	trainer := newTestTrainer(t)
-	if _, err := countTrainingEvents(encodeAuthorizedLogins(t, 1000), trainer, 0); err != nil {
+	if _, err := countTrainingEvents(encodeAuthorizedLogins(t, 1000), trainer, 0, 0); err != nil {
 		t.Fatalf("countTrainingEvents() error = %v", err)
 	}
 	model := trainer.BuildModel()
