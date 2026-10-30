@@ -1251,6 +1251,708 @@ func (b0 TemporalDeviationScenario_builder) Build() *TemporalDeviationScenario {
 	return m0
 }
 
+// Scenario-4: Suspicious Logins. One profile for the whole database, built
+// from ConnectionEvent records in the training range.
+type SeenClientAddress struct {
+	state                protoimpl.MessageState `protogen:"hybrid.v1"`
+	ClientAddress        string                 `protobuf:"bytes,1,opt,name=client_address,json=clientAddress,proto3" json:"client_address,omitempty"`
+	SuccessfulLoginCount int64                  `protobuf:"varint,2,opt,name=successful_login_count,json=successfulLoginCount,proto3" json:"successful_login_count,omitempty"`
+	FirstSeen            *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=first_seen,json=firstSeen,proto3" json:"first_seen,omitempty"`
+	LastSeen             *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=last_seen,json=lastSeen,proto3" json:"last_seen,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *SeenClientAddress) Reset() {
+	*x = SeenClientAddress{}
+	mi := &file_v2_common_proto_model_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SeenClientAddress) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SeenClientAddress) ProtoMessage() {}
+
+func (x *SeenClientAddress) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_model_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SeenClientAddress) GetClientAddress() string {
+	if x != nil {
+		return x.ClientAddress
+	}
+	return ""
+}
+
+func (x *SeenClientAddress) GetSuccessfulLoginCount() int64 {
+	if x != nil {
+		return x.SuccessfulLoginCount
+	}
+	return 0
+}
+
+func (x *SeenClientAddress) GetFirstSeen() *timestamppb.Timestamp {
+	if x != nil {
+		return x.FirstSeen
+	}
+	return nil
+}
+
+func (x *SeenClientAddress) GetLastSeen() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LastSeen
+	}
+	return nil
+}
+
+func (x *SeenClientAddress) SetClientAddress(v string) {
+	x.ClientAddress = v
+}
+
+func (x *SeenClientAddress) SetSuccessfulLoginCount(v int64) {
+	x.SuccessfulLoginCount = v
+}
+
+func (x *SeenClientAddress) SetFirstSeen(v *timestamppb.Timestamp) {
+	x.FirstSeen = v
+}
+
+func (x *SeenClientAddress) SetLastSeen(v *timestamppb.Timestamp) {
+	x.LastSeen = v
+}
+
+func (x *SeenClientAddress) HasFirstSeen() bool {
+	if x == nil {
+		return false
+	}
+	return x.FirstSeen != nil
+}
+
+func (x *SeenClientAddress) HasLastSeen() bool {
+	if x == nil {
+		return false
+	}
+	return x.LastSeen != nil
+}
+
+func (x *SeenClientAddress) ClearFirstSeen() {
+	x.FirstSeen = nil
+}
+
+func (x *SeenClientAddress) ClearLastSeen() {
+	x.LastSeen = nil
+}
+
+type SeenClientAddress_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ClientAddress        string
+	SuccessfulLoginCount int64
+	FirstSeen            *timestamppb.Timestamp
+	LastSeen             *timestamppb.Timestamp
+}
+
+func (b0 SeenClientAddress_builder) Build() *SeenClientAddress {
+	m0 := &SeenClientAddress{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.ClientAddress = b.ClientAddress
+	x.SuccessfulLoginCount = b.SuccessfulLoginCount
+	x.FirstSeen = b.FirstSeen
+	x.LastSeen = b.LastSeen
+	return m0
+}
+
+type SeenDbUser struct {
+	state                protoimpl.MessageState `protogen:"hybrid.v1"`
+	DbUser               string                 `protobuf:"bytes,1,opt,name=db_user,json=dbUser,proto3" json:"db_user,omitempty"`
+	SuccessfulLoginCount int64                  `protobuf:"varint,2,opt,name=successful_login_count,json=successfulLoginCount,proto3" json:"successful_login_count,omitempty"`
+	FirstSeen            *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=first_seen,json=firstSeen,proto3" json:"first_seen,omitempty"`
+	LastSeen             *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=last_seen,json=lastSeen,proto3" json:"last_seen,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *SeenDbUser) Reset() {
+	*x = SeenDbUser{}
+	mi := &file_v2_common_proto_model_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SeenDbUser) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SeenDbUser) ProtoMessage() {}
+
+func (x *SeenDbUser) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_model_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SeenDbUser) GetDbUser() string {
+	if x != nil {
+		return x.DbUser
+	}
+	return ""
+}
+
+func (x *SeenDbUser) GetSuccessfulLoginCount() int64 {
+	if x != nil {
+		return x.SuccessfulLoginCount
+	}
+	return 0
+}
+
+func (x *SeenDbUser) GetFirstSeen() *timestamppb.Timestamp {
+	if x != nil {
+		return x.FirstSeen
+	}
+	return nil
+}
+
+func (x *SeenDbUser) GetLastSeen() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LastSeen
+	}
+	return nil
+}
+
+func (x *SeenDbUser) SetDbUser(v string) {
+	x.DbUser = v
+}
+
+func (x *SeenDbUser) SetSuccessfulLoginCount(v int64) {
+	x.SuccessfulLoginCount = v
+}
+
+func (x *SeenDbUser) SetFirstSeen(v *timestamppb.Timestamp) {
+	x.FirstSeen = v
+}
+
+func (x *SeenDbUser) SetLastSeen(v *timestamppb.Timestamp) {
+	x.LastSeen = v
+}
+
+func (x *SeenDbUser) HasFirstSeen() bool {
+	if x == nil {
+		return false
+	}
+	return x.FirstSeen != nil
+}
+
+func (x *SeenDbUser) HasLastSeen() bool {
+	if x == nil {
+		return false
+	}
+	return x.LastSeen != nil
+}
+
+func (x *SeenDbUser) ClearFirstSeen() {
+	x.FirstSeen = nil
+}
+
+func (x *SeenDbUser) ClearLastSeen() {
+	x.LastSeen = nil
+}
+
+type SeenDbUser_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	DbUser               string
+	SuccessfulLoginCount int64
+	FirstSeen            *timestamppb.Timestamp
+	LastSeen             *timestamppb.Timestamp
+}
+
+func (b0 SeenDbUser_builder) Build() *SeenDbUser {
+	m0 := &SeenDbUser{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.DbUser = b.DbUser
+	x.SuccessfulLoginCount = b.SuccessfulLoginCount
+	x.FirstSeen = b.FirstSeen
+	x.LastSeen = b.LastSeen
+	return m0
+}
+
+// Average and spread of a count per one-hour bucket, including empty hours.
+type HourlyCountStats struct {
+	state         protoimpl.MessageState `protogen:"hybrid.v1"`
+	Mean          float64                `protobuf:"fixed64,1,opt,name=mean,proto3" json:"mean,omitempty"`
+	StdDev        float64                `protobuf:"fixed64,2,opt,name=std_dev,json=stdDev,proto3" json:"std_dev,omitempty"`
+	Max           int64                  `protobuf:"varint,3,opt,name=max,proto3" json:"max,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HourlyCountStats) Reset() {
+	*x = HourlyCountStats{}
+	mi := &file_v2_common_proto_model_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HourlyCountStats) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HourlyCountStats) ProtoMessage() {}
+
+func (x *HourlyCountStats) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_model_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *HourlyCountStats) GetMean() float64 {
+	if x != nil {
+		return x.Mean
+	}
+	return 0
+}
+
+func (x *HourlyCountStats) GetStdDev() float64 {
+	if x != nil {
+		return x.StdDev
+	}
+	return 0
+}
+
+func (x *HourlyCountStats) GetMax() int64 {
+	if x != nil {
+		return x.Max
+	}
+	return 0
+}
+
+func (x *HourlyCountStats) SetMean(v float64) {
+	x.Mean = v
+}
+
+func (x *HourlyCountStats) SetStdDev(v float64) {
+	x.StdDev = v
+}
+
+func (x *HourlyCountStats) SetMax(v int64) {
+	x.Max = v
+}
+
+type HourlyCountStats_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Mean   float64
+	StdDev float64
+	Max    int64
+}
+
+func (b0 HourlyCountStats_builder) Build() *HourlyCountStats {
+	m0 := &HourlyCountStats{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Mean = b.Mean
+	x.StdDev = b.StdDev
+	x.Max = b.Max
+	return m0
+}
+
+type LoginProfileModel struct {
+	state protoimpl.MessageState `protogen:"hybrid.v1"`
+	// Only successful logins add to the seen lists, so attackers that never got
+	// in during training are not learned as normal. Sorted by address and user.
+	SeenClientAddresses []*SeenClientAddress `protobuf:"bytes,1,rep,name=seen_client_addresses,json=seenClientAddresses,proto3" json:"seen_client_addresses,omitempty"`
+	SeenDbUsers         []*SeenDbUser        `protobuf:"bytes,2,rep,name=seen_db_users,json=seenDbUsers,proto3" json:"seen_db_users,omitempty"`
+	// Successful logins per UTC hour of day. Always 24 entries, index 0 is
+	// 00:00 to 00:59.
+	SuccessfulLoginsByHourOfDay []int64           `protobuf:"varint,3,rep,packed,name=successful_logins_by_hour_of_day,json=successfulLoginsByHourOfDay,proto3" json:"successful_logins_by_hour_of_day,omitempty"`
+	SuccessfulLoginsPerHour     *HourlyCountStats `protobuf:"bytes,4,opt,name=successful_logins_per_hour,json=successfulLoginsPerHour,proto3" json:"successful_logins_per_hour,omitempty"`
+	FailedLoginsPerHour         *HourlyCountStats `protobuf:"bytes,5,opt,name=failed_logins_per_hour,json=failedLoginsPerHour,proto3" json:"failed_logins_per_hour,omitempty"`
+	// Connections that closed before authenticating, e.g. port scanners.
+	DroppedConnectionsPerHour *HourlyCountStats `protobuf:"bytes,6,opt,name=dropped_connections_per_hour,json=droppedConnectionsPerHour,proto3" json:"dropped_connections_per_hour,omitempty"`
+	// Most distinct users that tried to log in from one address within one
+	// hour, counting failed attempts.
+	MaxDistinctUsersPerAddressPerHour int64 `protobuf:"varint,7,opt,name=max_distinct_users_per_address_per_hour,json=maxDistinctUsersPerAddressPerHour,proto3" json:"max_distinct_users_per_address_per_hour,omitempty"`
+	// Number of one-hour buckets the hourly stats were computed over.
+	TrainingHours int64 `protobuf:"varint,8,opt,name=training_hours,json=trainingHours,proto3" json:"training_hours,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginProfileModel) Reset() {
+	*x = LoginProfileModel{}
+	mi := &file_v2_common_proto_model_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginProfileModel) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginProfileModel) ProtoMessage() {}
+
+func (x *LoginProfileModel) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_model_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *LoginProfileModel) GetSeenClientAddresses() []*SeenClientAddress {
+	if x != nil {
+		return x.SeenClientAddresses
+	}
+	return nil
+}
+
+func (x *LoginProfileModel) GetSeenDbUsers() []*SeenDbUser {
+	if x != nil {
+		return x.SeenDbUsers
+	}
+	return nil
+}
+
+func (x *LoginProfileModel) GetSuccessfulLoginsByHourOfDay() []int64 {
+	if x != nil {
+		return x.SuccessfulLoginsByHourOfDay
+	}
+	return nil
+}
+
+func (x *LoginProfileModel) GetSuccessfulLoginsPerHour() *HourlyCountStats {
+	if x != nil {
+		return x.SuccessfulLoginsPerHour
+	}
+	return nil
+}
+
+func (x *LoginProfileModel) GetFailedLoginsPerHour() *HourlyCountStats {
+	if x != nil {
+		return x.FailedLoginsPerHour
+	}
+	return nil
+}
+
+func (x *LoginProfileModel) GetDroppedConnectionsPerHour() *HourlyCountStats {
+	if x != nil {
+		return x.DroppedConnectionsPerHour
+	}
+	return nil
+}
+
+func (x *LoginProfileModel) GetMaxDistinctUsersPerAddressPerHour() int64 {
+	if x != nil {
+		return x.MaxDistinctUsersPerAddressPerHour
+	}
+	return 0
+}
+
+func (x *LoginProfileModel) GetTrainingHours() int64 {
+	if x != nil {
+		return x.TrainingHours
+	}
+	return 0
+}
+
+func (x *LoginProfileModel) SetSeenClientAddresses(v []*SeenClientAddress) {
+	x.SeenClientAddresses = v
+}
+
+func (x *LoginProfileModel) SetSeenDbUsers(v []*SeenDbUser) {
+	x.SeenDbUsers = v
+}
+
+func (x *LoginProfileModel) SetSuccessfulLoginsByHourOfDay(v []int64) {
+	x.SuccessfulLoginsByHourOfDay = v
+}
+
+func (x *LoginProfileModel) SetSuccessfulLoginsPerHour(v *HourlyCountStats) {
+	x.SuccessfulLoginsPerHour = v
+}
+
+func (x *LoginProfileModel) SetFailedLoginsPerHour(v *HourlyCountStats) {
+	x.FailedLoginsPerHour = v
+}
+
+func (x *LoginProfileModel) SetDroppedConnectionsPerHour(v *HourlyCountStats) {
+	x.DroppedConnectionsPerHour = v
+}
+
+func (x *LoginProfileModel) SetMaxDistinctUsersPerAddressPerHour(v int64) {
+	x.MaxDistinctUsersPerAddressPerHour = v
+}
+
+func (x *LoginProfileModel) SetTrainingHours(v int64) {
+	x.TrainingHours = v
+}
+
+func (x *LoginProfileModel) HasSuccessfulLoginsPerHour() bool {
+	if x == nil {
+		return false
+	}
+	return x.SuccessfulLoginsPerHour != nil
+}
+
+func (x *LoginProfileModel) HasFailedLoginsPerHour() bool {
+	if x == nil {
+		return false
+	}
+	return x.FailedLoginsPerHour != nil
+}
+
+func (x *LoginProfileModel) HasDroppedConnectionsPerHour() bool {
+	if x == nil {
+		return false
+	}
+	return x.DroppedConnectionsPerHour != nil
+}
+
+func (x *LoginProfileModel) ClearSuccessfulLoginsPerHour() {
+	x.SuccessfulLoginsPerHour = nil
+}
+
+func (x *LoginProfileModel) ClearFailedLoginsPerHour() {
+	x.FailedLoginsPerHour = nil
+}
+
+func (x *LoginProfileModel) ClearDroppedConnectionsPerHour() {
+	x.DroppedConnectionsPerHour = nil
+}
+
+type LoginProfileModel_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Only successful logins add to the seen lists, so attackers that never got
+	// in during training are not learned as normal. Sorted by address and user.
+	SeenClientAddresses []*SeenClientAddress
+	SeenDbUsers         []*SeenDbUser
+	// Successful logins per UTC hour of day. Always 24 entries, index 0 is
+	// 00:00 to 00:59.
+	SuccessfulLoginsByHourOfDay []int64
+	SuccessfulLoginsPerHour     *HourlyCountStats
+	FailedLoginsPerHour         *HourlyCountStats
+	// Connections that closed before authenticating, e.g. port scanners.
+	DroppedConnectionsPerHour *HourlyCountStats
+	// Most distinct users that tried to log in from one address within one
+	// hour, counting failed attempts.
+	MaxDistinctUsersPerAddressPerHour int64
+	// Number of one-hour buckets the hourly stats were computed over.
+	TrainingHours int64
+}
+
+func (b0 LoginProfileModel_builder) Build() *LoginProfileModel {
+	m0 := &LoginProfileModel{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.SeenClientAddresses = b.SeenClientAddresses
+	x.SeenDbUsers = b.SeenDbUsers
+	x.SuccessfulLoginsByHourOfDay = b.SuccessfulLoginsByHourOfDay
+	x.SuccessfulLoginsPerHour = b.SuccessfulLoginsPerHour
+	x.FailedLoginsPerHour = b.FailedLoginsPerHour
+	x.DroppedConnectionsPerHour = b.DroppedConnectionsPerHour
+	x.MaxDistinctUsersPerAddressPerHour = b.MaxDistinctUsersPerAddressPerHour
+	x.TrainingHours = b.TrainingHours
+	return m0
+}
+
+type LoginProfileTrainingConfig struct {
+	state protoimpl.MessageState `protogen:"hybrid.v1"`
+	// Logins skipped entirely, e.g. "alloydbadmin" for the AlloyDB health agent.
+	IgnoredDbUsers []string `protobuf:"bytes,1,rep,name=ignored_db_users,json=ignoredDbUsers,proto3" json:"ignored_db_users,omitempty"`
+	// Client ranges skipped entirely, e.g. "127.0.0.0/8".
+	IgnoredClientCidrs []string `protobuf:"bytes,2,rep,name=ignored_client_cidrs,json=ignoredClientCidrs,proto3" json:"ignored_client_cidrs,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *LoginProfileTrainingConfig) Reset() {
+	*x = LoginProfileTrainingConfig{}
+	mi := &file_v2_common_proto_model_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginProfileTrainingConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginProfileTrainingConfig) ProtoMessage() {}
+
+func (x *LoginProfileTrainingConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_model_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *LoginProfileTrainingConfig) GetIgnoredDbUsers() []string {
+	if x != nil {
+		return x.IgnoredDbUsers
+	}
+	return nil
+}
+
+func (x *LoginProfileTrainingConfig) GetIgnoredClientCidrs() []string {
+	if x != nil {
+		return x.IgnoredClientCidrs
+	}
+	return nil
+}
+
+func (x *LoginProfileTrainingConfig) SetIgnoredDbUsers(v []string) {
+	x.IgnoredDbUsers = v
+}
+
+func (x *LoginProfileTrainingConfig) SetIgnoredClientCidrs(v []string) {
+	x.IgnoredClientCidrs = v
+}
+
+type LoginProfileTrainingConfig_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Logins skipped entirely, e.g. "alloydbadmin" for the AlloyDB health agent.
+	IgnoredDbUsers []string
+	// Client ranges skipped entirely, e.g. "127.0.0.0/8".
+	IgnoredClientCidrs []string
+}
+
+func (b0 LoginProfileTrainingConfig_builder) Build() *LoginProfileTrainingConfig {
+	m0 := &LoginProfileTrainingConfig{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.IgnoredDbUsers = b.IgnoredDbUsers
+	x.IgnoredClientCidrs = b.IgnoredClientCidrs
+	return m0
+}
+
+type LoginProfileScenario struct {
+	state         protoimpl.MessageState      `protogen:"hybrid.v1"`
+	ModelData     *LoginProfileModel          `protobuf:"bytes,1,opt,name=model_data,json=modelData,proto3" json:"model_data,omitempty"`
+	Config        *LoginProfileTrainingConfig `protobuf:"bytes,2,opt,name=config,proto3" json:"config,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginProfileScenario) Reset() {
+	*x = LoginProfileScenario{}
+	mi := &file_v2_common_proto_model_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginProfileScenario) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginProfileScenario) ProtoMessage() {}
+
+func (x *LoginProfileScenario) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_model_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *LoginProfileScenario) GetModelData() *LoginProfileModel {
+	if x != nil {
+		return x.ModelData
+	}
+	return nil
+}
+
+func (x *LoginProfileScenario) GetConfig() *LoginProfileTrainingConfig {
+	if x != nil {
+		return x.Config
+	}
+	return nil
+}
+
+func (x *LoginProfileScenario) SetModelData(v *LoginProfileModel) {
+	x.ModelData = v
+}
+
+func (x *LoginProfileScenario) SetConfig(v *LoginProfileTrainingConfig) {
+	x.Config = v
+}
+
+func (x *LoginProfileScenario) HasModelData() bool {
+	if x == nil {
+		return false
+	}
+	return x.ModelData != nil
+}
+
+func (x *LoginProfileScenario) HasConfig() bool {
+	if x == nil {
+		return false
+	}
+	return x.Config != nil
+}
+
+func (x *LoginProfileScenario) ClearModelData() {
+	x.ModelData = nil
+}
+
+func (x *LoginProfileScenario) ClearConfig() {
+	x.Config = nil
+}
+
+type LoginProfileScenario_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ModelData *LoginProfileModel
+	Config    *LoginProfileTrainingConfig
+}
+
+func (b0 LoginProfileScenario_builder) Build() *LoginProfileScenario {
+	m0 := &LoginProfileScenario{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.ModelData = b.ModelData
+	x.Config = b.Config
+	return m0
+}
+
 type ModelMetadata struct {
 	state                    protoimpl.MessageState `protogen:"hybrid.v1"`
 	TrainingTime             *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=training_time,json=trainingTime,proto3" json:"training_time,omitempty"`
@@ -1267,7 +1969,7 @@ type ModelMetadata struct {
 
 func (x *ModelMetadata) Reset() {
 	*x = ModelMetadata{}
-	mi := &file_v2_common_proto_model_proto_msgTypes[14]
+	mi := &file_v2_common_proto_model_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1279,7 +1981,7 @@ func (x *ModelMetadata) String() string {
 func (*ModelMetadata) ProtoMessage() {}
 
 func (x *ModelMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_v2_common_proto_model_proto_msgTypes[14]
+	mi := &file_v2_common_proto_model_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1423,6 +2125,7 @@ type Model struct {
 	//	*Model_TrafficDeviation
 	//	*Model_VolumetricSpike
 	//	*Model_TemporalDeviation
+	//	*Model_LoginProfile
 	Scenario      isModel_Scenario `protobuf_oneof:"scenario"`
 	Metadata      *ModelMetadata   `protobuf:"bytes,4,opt,name=metadata,proto3,oneof" json:"metadata,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1431,7 +2134,7 @@ type Model struct {
 
 func (x *Model) Reset() {
 	*x = Model{}
-	mi := &file_v2_common_proto_model_proto_msgTypes[15]
+	mi := &file_v2_common_proto_model_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1443,7 +2146,7 @@ func (x *Model) String() string {
 func (*Model) ProtoMessage() {}
 
 func (x *Model) ProtoReflect() protoreflect.Message {
-	mi := &file_v2_common_proto_model_proto_msgTypes[15]
+	mi := &file_v2_common_proto_model_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1488,6 +2191,15 @@ func (x *Model) GetTemporalDeviation() *TemporalDeviationScenario {
 	return nil
 }
 
+func (x *Model) GetLoginProfile() *LoginProfileScenario {
+	if x != nil {
+		if x, ok := x.Scenario.(*Model_LoginProfile); ok {
+			return x.LoginProfile
+		}
+	}
+	return nil
+}
+
 func (x *Model) GetMetadata() *ModelMetadata {
 	if x != nil {
 		return x.Metadata
@@ -1517,6 +2229,14 @@ func (x *Model) SetTemporalDeviation(v *TemporalDeviationScenario) {
 		return
 	}
 	x.Scenario = &Model_TemporalDeviation{v}
+}
+
+func (x *Model) SetLoginProfile(v *LoginProfileScenario) {
+	if v == nil {
+		x.Scenario = nil
+		return
+	}
+	x.Scenario = &Model_LoginProfile{v}
 }
 
 func (x *Model) SetMetadata(v *ModelMetadata) {
@@ -1554,6 +2274,14 @@ func (x *Model) HasTemporalDeviation() bool {
 	return ok
 }
 
+func (x *Model) HasLoginProfile() bool {
+	if x == nil {
+		return false
+	}
+	_, ok := x.Scenario.(*Model_LoginProfile)
+	return ok
+}
+
 func (x *Model) HasMetadata() bool {
 	if x == nil {
 		return false
@@ -1583,6 +2311,12 @@ func (x *Model) ClearTemporalDeviation() {
 	}
 }
 
+func (x *Model) ClearLoginProfile() {
+	if _, ok := x.Scenario.(*Model_LoginProfile); ok {
+		x.Scenario = nil
+	}
+}
+
 func (x *Model) ClearMetadata() {
 	x.Metadata = nil
 }
@@ -1591,6 +2325,7 @@ const Model_Scenario_not_set_case case_Model_Scenario = 0
 const Model_TrafficDeviation_case case_Model_Scenario = 1
 const Model_VolumetricSpike_case case_Model_Scenario = 2
 const Model_TemporalDeviation_case case_Model_Scenario = 3
+const Model_LoginProfile_case case_Model_Scenario = 5
 
 func (x *Model) WhichScenario() case_Model_Scenario {
 	if x == nil {
@@ -1603,6 +2338,8 @@ func (x *Model) WhichScenario() case_Model_Scenario {
 		return Model_VolumetricSpike_case
 	case *Model_TemporalDeviation:
 		return Model_TemporalDeviation_case
+	case *Model_LoginProfile:
+		return Model_LoginProfile_case
 	default:
 		return Model_Scenario_not_set_case
 	}
@@ -1615,6 +2352,8 @@ type Model_builder struct {
 	TrafficDeviation  *TrafficDeviationScenario
 	VolumetricSpike   *VolumetricSpikeScenario
 	TemporalDeviation *TemporalDeviationScenario
+	// 4 is taken by metadata.
+	LoginProfile *LoginProfileScenario
 	// -- end of Scenario
 	Metadata *ModelMetadata
 }
@@ -1632,6 +2371,9 @@ func (b0 Model_builder) Build() *Model {
 	if b.TemporalDeviation != nil {
 		x.Scenario = &Model_TemporalDeviation{b.TemporalDeviation}
 	}
+	if b.LoginProfile != nil {
+		x.Scenario = &Model_LoginProfile{b.LoginProfile}
+	}
 	x.Metadata = b.Metadata
 	return m0
 }
@@ -1639,7 +2381,7 @@ func (b0 Model_builder) Build() *Model {
 type case_Model_Scenario protoreflect.FieldNumber
 
 func (x case_Model_Scenario) String() string {
-	md := file_v2_common_proto_model_proto_msgTypes[15].Descriptor()
+	md := file_v2_common_proto_model_proto_msgTypes[21].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -1662,11 +2404,18 @@ type Model_TemporalDeviation struct {
 	TemporalDeviation *TemporalDeviationScenario `protobuf:"bytes,3,opt,name=temporal_deviation,json=temporalDeviation,proto3,oneof"`
 }
 
+type Model_LoginProfile struct {
+	// 4 is taken by metadata.
+	LoginProfile *LoginProfileScenario `protobuf:"bytes,5,opt,name=login_profile,json=loginProfile,proto3,oneof"`
+}
+
 func (*Model_TrafficDeviation) isModel_Scenario() {}
 
 func (*Model_VolumetricSpike) isModel_Scenario() {}
 
 func (*Model_TemporalDeviation) isModel_Scenario() {}
+
+func (*Model_LoginProfile) isModel_Scenario() {}
 
 var File_v2_common_proto_model_proto protoreflect.FileDescriptor
 
@@ -1723,24 +2472,58 @@ const file_v2_common_proto_model_proto_rawDesc = "" +
 	"\x19TemporalDeviationScenario\x12e\n" +
 	"\n" +
 	"model_data\x18\x01 \x01(\v2F.experimental.anomaly_detection.v2.common.proto.TemporalDeviationModelR\tmodelData\x12g\n" +
-	"\x06config\x18\x02 \x01(\v2O.experimental.anomaly_detection.v2.common.proto.TemporalDeviationTrainingConfigR\x06config\"\xf0\x02\n" +
+	"\x06config\x18\x02 \x01(\v2O.experimental.anomaly_detection.v2.common.proto.TemporalDeviationTrainingConfigR\x06config\"\xe4\x01\n" +
+	"\x11SeenClientAddress\x12%\n" +
+	"\x0eclient_address\x18\x01 \x01(\tR\rclientAddress\x124\n" +
+	"\x16successful_login_count\x18\x02 \x01(\x03R\x14successfulLoginCount\x129\n" +
+	"\n" +
+	"first_seen\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tfirstSeen\x127\n" +
+	"\tlast_seen\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\blastSeen\"\xcf\x01\n" +
+	"\n" +
+	"SeenDbUser\x12\x17\n" +
+	"\adb_user\x18\x01 \x01(\tR\x06dbUser\x124\n" +
+	"\x16successful_login_count\x18\x02 \x01(\x03R\x14successfulLoginCount\x129\n" +
+	"\n" +
+	"first_seen\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tfirstSeen\x127\n" +
+	"\tlast_seen\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\blastSeen\"Q\n" +
+	"\x10HourlyCountStats\x12\x12\n" +
+	"\x04mean\x18\x01 \x01(\x01R\x04mean\x12\x17\n" +
+	"\astd_dev\x18\x02 \x01(\x01R\x06stdDev\x12\x10\n" +
+	"\x03max\x18\x03 \x01(\x03R\x03max\"\xa6\x06\n" +
+	"\x11LoginProfileModel\x12u\n" +
+	"\x15seen_client_addresses\x18\x01 \x03(\v2A.experimental.anomaly_detection.v2.common.proto.SeenClientAddressR\x13seenClientAddresses\x12^\n" +
+	"\rseen_db_users\x18\x02 \x03(\v2:.experimental.anomaly_detection.v2.common.proto.SeenDbUserR\vseenDbUsers\x12E\n" +
+	" successful_logins_by_hour_of_day\x18\x03 \x03(\x03R\x1bsuccessfulLoginsByHourOfDay\x12}\n" +
+	"\x1asuccessful_logins_per_hour\x18\x04 \x01(\v2@.experimental.anomaly_detection.v2.common.proto.HourlyCountStatsR\x17successfulLoginsPerHour\x12u\n" +
+	"\x16failed_logins_per_hour\x18\x05 \x01(\v2@.experimental.anomaly_detection.v2.common.proto.HourlyCountStatsR\x13failedLoginsPerHour\x12\x81\x01\n" +
+	"\x1cdropped_connections_per_hour\x18\x06 \x01(\v2@.experimental.anomaly_detection.v2.common.proto.HourlyCountStatsR\x19droppedConnectionsPerHour\x12R\n" +
+	"'max_distinct_users_per_address_per_hour\x18\a \x01(\x03R!maxDistinctUsersPerAddressPerHour\x12%\n" +
+	"\x0etraining_hours\x18\b \x01(\x03R\rtrainingHours\"x\n" +
+	"\x1aLoginProfileTrainingConfig\x12(\n" +
+	"\x10ignored_db_users\x18\x01 \x03(\tR\x0eignoredDbUsers\x120\n" +
+	"\x14ignored_client_cidrs\x18\x02 \x03(\tR\x12ignoredClientCidrs\"\xdc\x01\n" +
+	"\x14LoginProfileScenario\x12`\n" +
+	"\n" +
+	"model_data\x18\x01 \x01(\v2A.experimental.anomaly_detection.v2.common.proto.LoginProfileModelR\tmodelData\x12b\n" +
+	"\x06config\x18\x02 \x01(\v2J.experimental.anomaly_detection.v2.common.proto.LoginProfileTrainingConfigR\x06config\"\xf0\x02\n" +
 	"\rModelMetadata\x12?\n" +
 	"\rtraining_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\ftrainingTime\x12'\n" +
 	"\x0ftrainer_version\x18\x02 \x01(\tR\x0etrainerVersion\x12B\n" +
 	"\x0fdata_start_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\rdataStartTime\x12>\n" +
 	"\rdata_end_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\vdataEndTime\x12=\n" +
 	"\x1btotal_log_entries_processed\x18\x05 \x01(\x03R\x18totalLogEntriesProcessed\x122\n" +
-	"\x15filter_cel_expression\x18\x06 \x01(\tR\x13filterCelExpression\"\xeb\x03\n" +
+	"\x15filter_cel_expression\x18\x06 \x01(\tR\x13filterCelExpression\"\xd8\x04\n" +
 	"\x05Model\x12w\n" +
 	"\x11traffic_deviation\x18\x01 \x01(\v2H.experimental.anomaly_detection.v2.common.proto.TrafficDeviationScenarioH\x00R\x10trafficDeviation\x12t\n" +
 	"\x10volumetric_spike\x18\x02 \x01(\v2G.experimental.anomaly_detection.v2.common.proto.VolumetricSpikeScenarioH\x00R\x0fvolumetricSpike\x12z\n" +
-	"\x12temporal_deviation\x18\x03 \x01(\v2I.experimental.anomaly_detection.v2.common.proto.TemporalDeviationScenarioH\x00R\x11temporalDeviation\x12^\n" +
+	"\x12temporal_deviation\x18\x03 \x01(\v2I.experimental.anomaly_detection.v2.common.proto.TemporalDeviationScenarioH\x00R\x11temporalDeviation\x12k\n" +
+	"\rlogin_profile\x18\x05 \x01(\v2D.experimental.anomaly_detection.v2.common.proto.LoginProfileScenarioH\x00R\floginProfile\x12^\n" +
 	"\bmetadata\x18\x04 \x01(\v2=.experimental.anomaly_detection.v2.common.proto.ModelMetadataH\x01R\bmetadata\x88\x01\x01B\n" +
 	"\n" +
 	"\bscenarioB\v\n" +
 	"\t_metadataBmZkgithub.com/GoogleCloudPlatform/alloydb-omni-samples/experimental/anomaly-detection/v2/common/proto;commonpbb\x06proto3"
 
-var file_v2_common_proto_model_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_v2_common_proto_model_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_v2_common_proto_model_proto_goTypes = []any{
 	(*TrafficDeviationModel)(nil),           // 0: experimental.anomaly_detection.v2.common.proto.TrafficDeviationModel
 	(*TrafficDeviationTrainingConfig)(nil),  // 1: experimental.anomaly_detection.v2.common.proto.TrafficDeviationTrainingConfig
@@ -1756,20 +2539,26 @@ var file_v2_common_proto_model_proto_goTypes = []any{
 	(*TemporalDeviationModel)(nil),          // 11: experimental.anomaly_detection.v2.common.proto.TemporalDeviationModel
 	(*TemporalDeviationTrainingConfig)(nil), // 12: experimental.anomaly_detection.v2.common.proto.TemporalDeviationTrainingConfig
 	(*TemporalDeviationScenario)(nil),       // 13: experimental.anomaly_detection.v2.common.proto.TemporalDeviationScenario
-	(*ModelMetadata)(nil),                   // 14: experimental.anomaly_detection.v2.common.proto.ModelMetadata
-	(*Model)(nil),                           // 15: experimental.anomaly_detection.v2.common.proto.Model
-	nil,                                     // 16: experimental.anomaly_detection.v2.common.proto.TrafficDeviationModel.AnomalyScoresEntry
-	(*durationpb.Duration)(nil),             // 17: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),           // 18: google.protobuf.Timestamp
+	(*SeenClientAddress)(nil),               // 14: experimental.anomaly_detection.v2.common.proto.SeenClientAddress
+	(*SeenDbUser)(nil),                      // 15: experimental.anomaly_detection.v2.common.proto.SeenDbUser
+	(*HourlyCountStats)(nil),                // 16: experimental.anomaly_detection.v2.common.proto.HourlyCountStats
+	(*LoginProfileModel)(nil),               // 17: experimental.anomaly_detection.v2.common.proto.LoginProfileModel
+	(*LoginProfileTrainingConfig)(nil),      // 18: experimental.anomaly_detection.v2.common.proto.LoginProfileTrainingConfig
+	(*LoginProfileScenario)(nil),            // 19: experimental.anomaly_detection.v2.common.proto.LoginProfileScenario
+	(*ModelMetadata)(nil),                   // 20: experimental.anomaly_detection.v2.common.proto.ModelMetadata
+	(*Model)(nil),                           // 21: experimental.anomaly_detection.v2.common.proto.Model
+	nil,                                     // 22: experimental.anomaly_detection.v2.common.proto.TrafficDeviationModel.AnomalyScoresEntry
+	(*durationpb.Duration)(nil),             // 23: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),           // 24: google.protobuf.Timestamp
 }
 var file_v2_common_proto_model_proto_depIdxs = []int32{
-	16, // 0: experimental.anomaly_detection.v2.common.proto.TrafficDeviationModel.anomaly_scores:type_name -> experimental.anomaly_detection.v2.common.proto.TrafficDeviationModel.AnomalyScoresEntry
+	22, // 0: experimental.anomaly_detection.v2.common.proto.TrafficDeviationModel.anomaly_scores:type_name -> experimental.anomaly_detection.v2.common.proto.TrafficDeviationModel.AnomalyScoresEntry
 	0,  // 1: experimental.anomaly_detection.v2.common.proto.TrafficDeviationScenario.model_data:type_name -> experimental.anomaly_detection.v2.common.proto.TrafficDeviationModel
 	1,  // 2: experimental.anomaly_detection.v2.common.proto.TrafficDeviationScenario.config:type_name -> experimental.anomaly_detection.v2.common.proto.TrafficDeviationTrainingConfig
 	3,  // 3: experimental.anomaly_detection.v2.common.proto.VolumetricBaselineEntry.key:type_name -> experimental.anomaly_detection.v2.common.proto.CycleBucketKey
 	4,  // 4: experimental.anomaly_detection.v2.common.proto.VolumetricBaselineEntry.value:type_name -> experimental.anomaly_detection.v2.common.proto.VolumetricBaseline
-	17, // 5: experimental.anomaly_detection.v2.common.proto.CycleConfig.bucket_duration:type_name -> google.protobuf.Duration
-	17, // 6: experimental.anomaly_detection.v2.common.proto.CycleConfig.cycle_duration:type_name -> google.protobuf.Duration
+	23, // 5: experimental.anomaly_detection.v2.common.proto.CycleConfig.bucket_duration:type_name -> google.protobuf.Duration
+	23, // 6: experimental.anomaly_detection.v2.common.proto.CycleConfig.cycle_duration:type_name -> google.protobuf.Duration
 	5,  // 7: experimental.anomaly_detection.v2.common.proto.VolumetricSpikeModel.entries:type_name -> experimental.anomaly_detection.v2.common.proto.VolumetricBaselineEntry
 	6,  // 8: experimental.anomaly_detection.v2.common.proto.VolumetricSpikeModel.cycle_config:type_name -> experimental.anomaly_detection.v2.common.proto.CycleConfig
 	6,  // 9: experimental.anomaly_detection.v2.common.proto.VolumetricSpikeTrainingConfig.cycle_config:type_name -> experimental.anomaly_detection.v2.common.proto.CycleConfig
@@ -1781,18 +2570,30 @@ var file_v2_common_proto_model_proto_depIdxs = []int32{
 	6,  // 15: experimental.anomaly_detection.v2.common.proto.TemporalDeviationTrainingConfig.cycle_config:type_name -> experimental.anomaly_detection.v2.common.proto.CycleConfig
 	11, // 16: experimental.anomaly_detection.v2.common.proto.TemporalDeviationScenario.model_data:type_name -> experimental.anomaly_detection.v2.common.proto.TemporalDeviationModel
 	12, // 17: experimental.anomaly_detection.v2.common.proto.TemporalDeviationScenario.config:type_name -> experimental.anomaly_detection.v2.common.proto.TemporalDeviationTrainingConfig
-	18, // 18: experimental.anomaly_detection.v2.common.proto.ModelMetadata.training_time:type_name -> google.protobuf.Timestamp
-	18, // 19: experimental.anomaly_detection.v2.common.proto.ModelMetadata.data_start_time:type_name -> google.protobuf.Timestamp
-	18, // 20: experimental.anomaly_detection.v2.common.proto.ModelMetadata.data_end_time:type_name -> google.protobuf.Timestamp
-	2,  // 21: experimental.anomaly_detection.v2.common.proto.Model.traffic_deviation:type_name -> experimental.anomaly_detection.v2.common.proto.TrafficDeviationScenario
-	9,  // 22: experimental.anomaly_detection.v2.common.proto.Model.volumetric_spike:type_name -> experimental.anomaly_detection.v2.common.proto.VolumetricSpikeScenario
-	13, // 23: experimental.anomaly_detection.v2.common.proto.Model.temporal_deviation:type_name -> experimental.anomaly_detection.v2.common.proto.TemporalDeviationScenario
-	14, // 24: experimental.anomaly_detection.v2.common.proto.Model.metadata:type_name -> experimental.anomaly_detection.v2.common.proto.ModelMetadata
-	25, // [25:25] is the sub-list for method output_type
-	25, // [25:25] is the sub-list for method input_type
-	25, // [25:25] is the sub-list for extension type_name
-	25, // [25:25] is the sub-list for extension extendee
-	0,  // [0:25] is the sub-list for field type_name
+	24, // 18: experimental.anomaly_detection.v2.common.proto.SeenClientAddress.first_seen:type_name -> google.protobuf.Timestamp
+	24, // 19: experimental.anomaly_detection.v2.common.proto.SeenClientAddress.last_seen:type_name -> google.protobuf.Timestamp
+	24, // 20: experimental.anomaly_detection.v2.common.proto.SeenDbUser.first_seen:type_name -> google.protobuf.Timestamp
+	24, // 21: experimental.anomaly_detection.v2.common.proto.SeenDbUser.last_seen:type_name -> google.protobuf.Timestamp
+	14, // 22: experimental.anomaly_detection.v2.common.proto.LoginProfileModel.seen_client_addresses:type_name -> experimental.anomaly_detection.v2.common.proto.SeenClientAddress
+	15, // 23: experimental.anomaly_detection.v2.common.proto.LoginProfileModel.seen_db_users:type_name -> experimental.anomaly_detection.v2.common.proto.SeenDbUser
+	16, // 24: experimental.anomaly_detection.v2.common.proto.LoginProfileModel.successful_logins_per_hour:type_name -> experimental.anomaly_detection.v2.common.proto.HourlyCountStats
+	16, // 25: experimental.anomaly_detection.v2.common.proto.LoginProfileModel.failed_logins_per_hour:type_name -> experimental.anomaly_detection.v2.common.proto.HourlyCountStats
+	16, // 26: experimental.anomaly_detection.v2.common.proto.LoginProfileModel.dropped_connections_per_hour:type_name -> experimental.anomaly_detection.v2.common.proto.HourlyCountStats
+	17, // 27: experimental.anomaly_detection.v2.common.proto.LoginProfileScenario.model_data:type_name -> experimental.anomaly_detection.v2.common.proto.LoginProfileModel
+	18, // 28: experimental.anomaly_detection.v2.common.proto.LoginProfileScenario.config:type_name -> experimental.anomaly_detection.v2.common.proto.LoginProfileTrainingConfig
+	24, // 29: experimental.anomaly_detection.v2.common.proto.ModelMetadata.training_time:type_name -> google.protobuf.Timestamp
+	24, // 30: experimental.anomaly_detection.v2.common.proto.ModelMetadata.data_start_time:type_name -> google.protobuf.Timestamp
+	24, // 31: experimental.anomaly_detection.v2.common.proto.ModelMetadata.data_end_time:type_name -> google.protobuf.Timestamp
+	2,  // 32: experimental.anomaly_detection.v2.common.proto.Model.traffic_deviation:type_name -> experimental.anomaly_detection.v2.common.proto.TrafficDeviationScenario
+	9,  // 33: experimental.anomaly_detection.v2.common.proto.Model.volumetric_spike:type_name -> experimental.anomaly_detection.v2.common.proto.VolumetricSpikeScenario
+	13, // 34: experimental.anomaly_detection.v2.common.proto.Model.temporal_deviation:type_name -> experimental.anomaly_detection.v2.common.proto.TemporalDeviationScenario
+	19, // 35: experimental.anomaly_detection.v2.common.proto.Model.login_profile:type_name -> experimental.anomaly_detection.v2.common.proto.LoginProfileScenario
+	20, // 36: experimental.anomaly_detection.v2.common.proto.Model.metadata:type_name -> experimental.anomaly_detection.v2.common.proto.ModelMetadata
+	37, // [37:37] is the sub-list for method output_type
+	37, // [37:37] is the sub-list for method input_type
+	37, // [37:37] is the sub-list for extension type_name
+	37, // [37:37] is the sub-list for extension extendee
+	0,  // [0:37] is the sub-list for field type_name
 }
 
 func init() { file_v2_common_proto_model_proto_init() }
@@ -1800,10 +2601,11 @@ func file_v2_common_proto_model_proto_init() {
 	if File_v2_common_proto_model_proto != nil {
 		return
 	}
-	file_v2_common_proto_model_proto_msgTypes[15].OneofWrappers = []any{
+	file_v2_common_proto_model_proto_msgTypes[21].OneofWrappers = []any{
 		(*Model_TrafficDeviation)(nil),
 		(*Model_VolumetricSpike)(nil),
 		(*Model_TemporalDeviation)(nil),
+		(*Model_LoginProfile)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -1811,7 +2613,7 @@ func file_v2_common_proto_model_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_v2_common_proto_model_proto_rawDesc), len(file_v2_common_proto_model_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   17,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

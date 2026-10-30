@@ -101,6 +101,65 @@ message TemporalDeviationScenario {
   TemporalDeviationTrainingConfig config = 2;
 }
 
+// Scenario-4: Suspicious Logins. One profile for the whole database, built
+// from ConnectionEvent records in the training range.
+message SeenClientAddress {
+  string client_address = 1;
+  int64 successful_login_count = 2;
+  google.protobuf.Timestamp first_seen = 3;
+  google.protobuf.Timestamp last_seen = 4;
+}
+
+message SeenDbUser {
+  string db_user = 1;
+  int64 successful_login_count = 2;
+  google.protobuf.Timestamp first_seen = 3;
+  google.protobuf.Timestamp last_seen = 4;
+}
+
+// Average and spread of a count per one-hour bucket, including empty hours.
+message HourlyCountStats {
+  double mean = 1;
+  double std_dev = 2;
+  int64 max = 3;
+}
+
+message LoginProfileModel {
+  // Only successful logins add to the seen lists, so attackers that never got
+  // in during training are not learned as normal. Sorted by address and user.
+  repeated SeenClientAddress seen_client_addresses = 1;
+  repeated SeenDbUser seen_db_users = 2;
+
+  // Successful logins per UTC hour of day. Always 24 entries, index 0 is
+  // 00:00 to 00:59.
+  repeated int64 successful_logins_by_hour_of_day = 3;
+
+  HourlyCountStats successful_logins_per_hour = 4;
+  HourlyCountStats failed_logins_per_hour = 5;
+  // Connections that closed before authenticating, e.g. port scanners.
+  HourlyCountStats dropped_connections_per_hour = 6;
+
+  // Most distinct users that tried to log in from one address within one
+  // hour, counting failed attempts.
+  int64 max_distinct_users_per_address_per_hour = 7;
+
+  // Number of one-hour buckets the hourly stats were computed over.
+  int64 training_hours = 8;
+}
+
+message LoginProfileTrainingConfig {
+  // Logins skipped entirely, e.g. "alloydbadmin" for the AlloyDB health agent.
+  repeated string ignored_db_users = 1;
+
+  // Client ranges skipped entirely, e.g. "127.0.0.0/8".
+  repeated string ignored_client_cidrs = 2;
+}
+
+message LoginProfileScenario {
+  LoginProfileModel model_data = 1;
+  LoginProfileTrainingConfig config = 2;
+}
+
 message ModelMetadata {
   google.protobuf.Timestamp training_time = 1;
   string trainer_version = 2;
@@ -120,6 +179,8 @@ message Model {
     TrafficDeviationScenario traffic_deviation = 1;
     VolumetricSpikeScenario volumetric_spike = 2;
     TemporalDeviationScenario temporal_deviation = 3;
+    // 4 is taken by metadata.
+    LoginProfileScenario login_profile = 5;
   }
 
   optional ModelMetadata metadata = 4;

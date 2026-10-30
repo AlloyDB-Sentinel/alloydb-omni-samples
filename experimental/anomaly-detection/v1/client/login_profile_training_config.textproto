@@ -1,0 +1,14 @@
+# proto-file: experimental/anomaly-detection/v2/common/proto/model.proto
+# proto-message: LoginProfileTrainingConfig
+#
+# Settings for building the database login profile from train.binproto.
+# Logins matching these rules are skipped entirely, so they do not count as
+# seen addresses or users and do not affect the hourly averages.
+
+# AlloyDB's own health agent connects every minute and would swamp the hourly
+# login averages.
+ignored_db_users: "alloydbadmin"
+
+# Local connections from the database host itself.
+ignored_client_cidrs: "127.0.0.0/8"
+ignored_client_cidrs: "::1/128"
