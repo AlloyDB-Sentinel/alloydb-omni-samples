@@ -161,6 +161,53 @@ func TestLoginProfileTrainerBuildModel(t *testing.T) {
 	})
 }
 
+func TestLoginProfileTrainerTrainingPeriodIncludesQuietEdgeHours(t *testing.T) {
+	trainer, err := NewLoginProfileTrainer(nil)
+	if err != nil {
+		t.Fatalf("NewLoginProfileTrainer() error = %v", err)
+	}
+	// A 6-hour training period with logins only in hours 2 and 3.
+	if err := trainer.SetTrainingPeriod(loginProfileStartTime.UnixMilli(), loginProfileStartTime.Add(6*time.Hour).UnixMilli()); err != nil {
+		t.Fatalf("SetTrainingPeriod() error = %v", err)
+	}
+	trainer.Count(newConnectionEvent(2*time.Hour+10*time.Minute, "10.20.0.11", "alice", authorized))
+	trainer.Count(newConnectionEvent(3*time.Hour+10*time.Minute, "10.20.0.11", "alice", authorized))
+	trainer.Count(newConnectionEvent(3*time.Hour+20*time.Minute, "10.20.0.11", "alice", authorized))
+
+	profile := trainer.BuildModel().GetLoginProfile().GetModelData()
+	if got := profile.GetTrainingHours(); got != 6 {
+		t.Errorf("training_hours = %d, want 6 (the full period, not just hours 2 to 3)", got)
+	}
+	// Successful logins per hour are 0, 0, 1, 2, 0, 0.
+	if got := profile.GetSuccessfulLoginsPerHour().GetMean(); got != 0.5 {
+		t.Errorf("successful_logins_per_hour mean = %v, want 0.5", got)
+	}
+}
+
+func TestLoginProfileTrainerTrainingPeriodWithNoEvents(t *testing.T) {
+	trainer, err := NewLoginProfileTrainer(nil)
+	if err != nil {
+		t.Fatalf("NewLoginProfileTrainer() error = %v", err)
+	}
+	if err := trainer.SetTrainingPeriod(0, 3*millisecondsPerHour); err != nil {
+		t.Fatalf("SetTrainingPeriod() error = %v", err)
+	}
+	profile := trainer.BuildModel().GetLoginProfile().GetModelData()
+	if profile.GetTrainingHours() != 3 || profile.GetSuccessfulLoginsPerHour().GetMean() != 0 {
+		t.Errorf("profile = %v, want 3 training hours with zero logins", profile)
+	}
+}
+
+func TestLoginProfileTrainerSetTrainingPeriodRejectsEmptyPeriod(t *testing.T) {
+	trainer, err := NewLoginProfileTrainer(nil)
+	if err != nil {
+		t.Fatalf("NewLoginProfileTrainer() error = %v", err)
+	}
+	if err := trainer.SetTrainingPeriod(1000, 1000); err == nil {
+		t.Errorf("SetTrainingPeriod(1000, 1000) error = nil, want error")
+	}
+}
+
 func TestLoginProfileTrainerEmpty(t *testing.T) {
 	trainer, err := NewLoginProfileTrainer(nil)
 	if err != nil {

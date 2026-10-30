@@ -39,6 +39,12 @@ type LoginProfileTrainer struct {
 	totalLogEntriesProcessed int64
 	minTimestampMs           int64
 	maxTimestampMs           int64
+
+	// Training period [trainingStartMs, trainingEndMs) the hourly stats cover, when hasTrainingPeriod is set.
+	// Otherwise they cover the first to the last event.
+	hasTrainingPeriod bool
+	trainingStartMs   int64
+	trainingEndMs     int64
 }
 
 // seenLoginHistory tracks successful logins for one address or one user.
@@ -85,6 +91,18 @@ func NewLoginProfileTrainer(config *modelpb.LoginProfileTrainingConfig) (*LoginP
 		trainer.ignoredClientRanges = append(trainer.ignoredClientRanges, prefix.Masked())
 	}
 	return trainer, nil
+}
+
+// SetTrainingPeriod makes the hourly stats cover every hour in [startMs, endMs), including quiet hours
+// at the very start or end of training that have no events.
+func (t *LoginProfileTrainer) SetTrainingPeriod(startMs, endMs int64) error {
+	if endMs <= startMs {
+		return fmt.Errorf("%w: training end (%d) must be after training start (%d)", ErrInvalidArgument, endMs, startMs)
+	}
+	t.hasTrainingPeriod = true
+	t.trainingStartMs = startMs
+	t.trainingEndMs = endMs
+	return nil
 }
 
 // Count adds one connection event to the profile. Ignored users and addresses are skipped.
@@ -162,8 +180,8 @@ func recordSuccessfulLogin(histories map[string]*seenLoginHistory, key string, t
 	history.lastSeenMs = max(history.lastSeenMs, timestampMs)
 }
 
-// BuildModel returns the login profile. Hourly stats cover every hour from the first to the last event,
-// so quiet hours count as zero instead of being skipped.
+// BuildModel returns the login profile. Hourly stats cover every hour of the training period, or from the
+// first to the last event when no period is set, so quiet hours count as zero instead of being skipped.
 func (t *LoginProfileTrainer) BuildModel() *modelpb.Model {
 	profile := &modelpb.LoginProfileModel{}
 	profile.SetSuccessfulLoginsByHourOfDay(t.successfulLoginsByHourOfDay[:])
@@ -198,9 +216,13 @@ func (t *LoginProfileTrainer) BuildModel() *modelpb.Model {
 	}
 	profile.SetMaxDistinctUsersPerAddressPerHour(maxDistinctUsers)
 
-	if t.totalLogEntriesProcessed > 0 {
+	if t.hasTrainingPeriod || t.totalLogEntriesProcessed > 0 {
 		firstHour := floorDiv(t.minTimestampMs, millisecondsPerHour)
 		lastHour := floorDiv(t.maxTimestampMs, millisecondsPerHour)
+		if t.hasTrainingPeriod {
+			firstHour = floorDiv(t.trainingStartMs, millisecondsPerHour)
+			lastHour = floorDiv(t.trainingEndMs-1, millisecondsPerHour)
+		}
 		var successfulLogins, failedLogins, droppedConnections []int64
 		for absoluteHour := firstHour; absoluteHour <= lastHour; absoluteHour++ {
 			hourlyCounts := t.countsByAbsoluteHour[absoluteHour]
