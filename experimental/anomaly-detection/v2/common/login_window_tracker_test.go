@@ -180,3 +180,45 @@ func TestNewLoginWindowTrackerRejectsInvalidConfig(t *testing.T) {
 		t.Errorf("NewLoginWindowTracker() error = nil, want error")
 	}
 }
+
+func TestLoginWindowTrackerObserveAndGetAllValues(t *testing.T) {
+	tracker, err := NewLoginWindowTracker([]*modelpb.LoginWindowConfig{
+		newLoginWindowConfig(modelpb.LoginWindowSignal_LOGIN_WINDOW_SIGNAL_FAILED_LOGINS, time.Hour),
+		newLoginWindowConfig(modelpb.LoginWindowSignal_LOGIN_WINDOW_SIGNAL_FAILED_LOGINS_PER_ADDRESS, time.Hour),
+		newLoginWindowConfig(modelpb.LoginWindowSignal_LOGIN_WINDOW_SIGNAL_DROPPED_CONNECTIONS_PER_ADDRESS, time.Hour),
+	})
+	if err != nil {
+		t.Fatalf("NewLoginWindowTracker() error = %v", err)
+	}
+	for _, timestampMs := range []int64{1000, 2000, 3000} {
+		if _, err := tracker.ObserveAndGetAllValues(newLoginEvent(timestampMs, "198.51.100.23", "postgres", authFailedOutcome)); err != nil {
+			t.Fatalf("ObserveAndGetAllValues() error = %v", err)
+		}
+	}
+
+	// The successful login is not a failure, but still sees the 3 failures from its address before it.
+	got, err := tracker.ObserveAndGetAllValues(newLoginEvent(4000, "198.51.100.23", "postgres", authorizedOutcome))
+	if err != nil {
+		t.Fatalf("ObserveAndGetAllValues() error = %v", err)
+	}
+	want := []int64{3, 3, 0}
+	for windowIndex := range want {
+		if got[windowIndex] != want[windowIndex] {
+			t.Errorf("ObserveAndGetAllValues() = %v, want %v", got, want)
+			break
+		}
+	}
+
+	// Another address sees the database-wide failures but none of its own.
+	got, err = tracker.ObserveAndGetAllValues(newLoginEvent(5000, "10.20.0.11", "alice", authorizedOutcome))
+	if err != nil {
+		t.Fatalf("ObserveAndGetAllValues() error = %v", err)
+	}
+	want = []int64{3, 0, 0}
+	for windowIndex := range want {
+		if got[windowIndex] != want[windowIndex] {
+			t.Errorf("ObserveAndGetAllValues() for another address = %v, want %v", got, want)
+			break
+		}
+	}
+}

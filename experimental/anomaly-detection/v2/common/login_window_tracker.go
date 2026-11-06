@@ -109,6 +109,45 @@ func (t *LoginWindowTracker) Observe(event *genpb.ConnectionEvent) ([]LoginWindo
 	return observations, nil
 }
 
+// ObserveAndGetAllValues counts an event like Observe, then returns every window's value at the event's
+// time, indexed like the configs. Windows that do not count this kind of event report their current
+// value for the event's address (or the whole database), so a successful login still sees the failures
+// that came before it.
+func (t *LoginWindowTracker) ObserveAndGetAllValues(event *genpb.ConnectionEvent) ([]int64, error) {
+	observations, err := t.Observe(event)
+	if err != nil {
+		return nil, err
+	}
+	values := make([]int64, len(t.trackedWindows))
+	isObserved := make([]bool, len(t.trackedWindows))
+	for _, observation := range observations {
+		values[observation.WindowIndex] = observation.Value
+		isObserved[observation.WindowIndex] = true
+	}
+	for windowIndex, trackedWindow := range t.trackedWindows {
+		if isObserved[windowIndex] {
+			continue
+		}
+		key := counterKeyForWindowRead(trackedWindow.signal, event)
+		if trackedWindow.distinctCounter != nil {
+			values[windowIndex] = trackedWindow.distinctCounter.CountAt(key, event.GetTimestampMs())
+		} else {
+			values[windowIndex] = trackedWindow.eventCounter.CountAt(key, event.GetTimestampMs())
+		}
+	}
+	return values, nil
+}
+
+// counterKeyForWindowRead returns the key a window is read at for an event it may not count.
+func counterKeyForWindowRead(signal modelpb.LoginWindowSignal, event *genpb.ConnectionEvent) string {
+	switch signal {
+	case modelpb.LoginWindowSignal_LOGIN_WINDOW_SIGNAL_FAILED_LOGINS, modelpb.LoginWindowSignal_LOGIN_WINDOW_SIGNAL_SUCCESSFUL_LOGINS:
+		return databaseWideKey
+	default:
+		return event.GetClientAddress()
+	}
+}
+
 // counterKeyForSignal returns the counter key for an event and whether the signal counts that event at all.
 func counterKeyForSignal(signal modelpb.LoginWindowSignal, event *genpb.ConnectionEvent) (string, bool) {
 	outcome := event.GetOutcome()
