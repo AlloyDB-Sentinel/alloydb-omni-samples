@@ -3,7 +3,6 @@ package service
 import (
 	"fmt"
 	"math"
-	"net/netip"
 	"sort"
 	"time"
 
@@ -22,9 +21,8 @@ const (
 // LoginProfileTrainer builds one database-wide login profile from ConnectionEvent records.
 // It does not implement Trainer, because it reads connection events instead of audit logs.
 type LoginProfileTrainer struct {
-	config              *modelpb.LoginProfileTrainingConfig
-	ignoredDbUsers      map[string]bool
-	ignoredClientRanges []netip.Prefix
+	config      *modelpb.LoginProfileTrainingConfig
+	ignoreRules *common.LoginIgnoreRules
 
 	seenClientAddresses map[string]*seenLoginHistory
 	seenDbUsers         map[string]*seenLoginHistory
@@ -106,7 +104,6 @@ func NewLoginProfileTrainer(config *modelpb.LoginProfileTrainingConfig) (*LoginP
 	}
 	trainer := &LoginProfileTrainer{
 		config:               config,
-		ignoredDbUsers:       make(map[string]bool),
 		seenClientAddresses:  make(map[string]*seenLoginHistory),
 		seenDbUsers:          make(map[string]*seenLoginHistory),
 		countsByAbsoluteHour: make(map[int64]*hourlyConnectionCounts),
@@ -114,16 +111,11 @@ func NewLoginProfileTrainer(config *modelpb.LoginProfileTrainingConfig) (*LoginP
 		minTimestampMs:       math.MaxInt64,
 		maxTimestampMs:       math.MinInt64,
 	}
-	for _, dbUser := range config.GetIgnoredDbUsers() {
-		trainer.ignoredDbUsers[dbUser] = true
+	ignoreRules, err := common.NewLoginIgnoreRules(config.GetIgnoredDbUsers(), config.GetIgnoredClientCidrs())
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrInvalidArgument, err)
 	}
-	for _, cidrRange := range config.GetIgnoredClientCidrs() {
-		prefix, err := netip.ParsePrefix(cidrRange)
-		if err != nil {
-			return nil, fmt.Errorf("%w: invalid ignored_client_cidrs entry %q: %v", ErrInvalidArgument, cidrRange, err)
-		}
-		trainer.ignoredClientRanges = append(trainer.ignoredClientRanges, prefix.Masked())
-	}
+	trainer.ignoreRules = ignoreRules
 	windowTracker, err := common.NewLoginWindowTracker(config.GetWindows())
 	if err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrInvalidArgument, err)
@@ -149,7 +141,7 @@ func (t *LoginProfileTrainer) SetTrainingPeriod(startMs, endMs int64) error {
 // Events must arrive in time order, because the sliding windows depend on it; an out-of-order event
 // is an error and is not counted. The current method does not support concurrent calls.
 func (t *LoginProfileTrainer) Count(event *genpb.ConnectionEvent) error {
-	if t.isIgnored(event) {
+	if t.ignoreRules.IsIgnored(event) {
 		return nil
 	}
 	windowObservations, err := t.windowTracker.Observe(event)
@@ -197,26 +189,6 @@ func (t *LoginProfileTrainer) Count(event *genpb.ConnectionEvent) error {
 		usersFromAddress[event.GetDbUser()] = true
 	}
 	return nil
-}
-
-// isIgnored reports whether an event comes from an ignored user or address, e.g. the health agent.
-func (t *LoginProfileTrainer) isIgnored(event *genpb.ConnectionEvent) bool {
-	if t.ignoredDbUsers[event.GetDbUser()] && event.GetDbUser() != "" {
-		return true
-	}
-	if len(t.ignoredClientRanges) == 0 {
-		return false
-	}
-	clientAddress, err := netip.ParseAddr(event.GetClientAddress())
-	if err != nil {
-		return false
-	}
-	for _, ignoredRange := range t.ignoredClientRanges {
-		if ignoredRange.Contains(clientAddress.Unmap()) {
-			return true
-		}
-	}
-	return false
 }
 
 func recordSuccessfulLogin(histories map[string]*seenLoginHistory, key string, timestampMs int64) {

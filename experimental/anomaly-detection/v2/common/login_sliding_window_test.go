@@ -133,3 +133,54 @@ func TestSlidingDistinctCounterRejectsOutOfOrderEvents(t *testing.T) {
 		t.Errorf("Add() = %d, %v, want 2 (bob was rejected), nil", got, err)
 	}
 }
+
+func TestSlidingCountersCountAtDoesNotRecord(t *testing.T) {
+	eventCounter, err := NewSlidingEventCounter(10 * time.Millisecond)
+	if err != nil {
+		t.Fatalf("NewSlidingEventCounter() error = %v", err)
+	}
+	distinctCounter, err := NewSlidingDistinctCounter(10 * time.Millisecond)
+	if err != nil {
+		t.Fatalf("NewSlidingDistinctCounter() error = %v", err)
+	}
+	for _, timestampMs := range []int64{100, 104, 108} {
+		if _, err := eventCounter.Add("10.0.0.1", timestampMs); err != nil {
+			t.Fatalf("Add() error = %v", err)
+		}
+	}
+	for _, step := range []struct {
+		value       string
+		timestampMs int64
+	}{{"alice", 100}, {"root", 104}, {"root", 108}} {
+		if _, err := distinctCounter.Add("10.0.0.1", step.value, step.timestampMs); err != nil {
+			t.Fatalf("Add() error = %v", err)
+		}
+	}
+
+	tests := []struct {
+		name         string
+		key          string
+		timestampMs  int64
+		wantEvents   int64
+		wantDistinct int64
+	}{
+		{name: "all_in_window", key: "10.0.0.1", timestampMs: 109, wantEvents: 3, wantDistinct: 2},
+		{name: "oldest_expired", key: "10.0.0.1", timestampMs: 110, wantEvents: 2, wantDistinct: 1},
+		{name: "earlier_time_excludes_later_events", key: "10.0.0.1", timestampMs: 104, wantEvents: 2, wantDistinct: 2},
+		{name: "unknown_key", key: "10.0.0.2", timestampMs: 109},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := eventCounter.CountAt(test.key, test.timestampMs); got != test.wantEvents {
+				t.Errorf("SlidingEventCounter.CountAt() = %d, want %d", got, test.wantEvents)
+			}
+			if got := distinctCounter.CountAt(test.key, test.timestampMs); got != test.wantDistinct {
+				t.Errorf("SlidingDistinctCounter.CountAt() = %d, want %d", got, test.wantDistinct)
+			}
+		})
+	}
+	// Reading never adds an event.
+	if got, err := eventCounter.Add("10.0.0.1", 109); err != nil || got != 4 {
+		t.Errorf("Add() after reads = %d, %v, want 4, nil", got, err)
+	}
+}

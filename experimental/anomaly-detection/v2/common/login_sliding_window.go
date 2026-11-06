@@ -48,6 +48,19 @@ func (c *SlidingEventCounter) Add(key string, timestampMs int64) (int64, error) 
 	return int64(len(timestampsMs)), nil
 }
 
+// CountAt returns the key's event count in (timestamp - duration, timestamp] without recording an event.
+// It reads only, so it never fails on an earlier timestamp.
+func (c *SlidingEventCounter) CountAt(key string, timestampMs int64) int64 {
+	cutoffMs := timestampMs - c.durationMs
+	var count int64
+	for _, eventTimestampMs := range c.timestampsByKey[key] {
+		if eventTimestampMs > cutoffMs && eventTimestampMs <= timestampMs {
+			count++
+		}
+	}
+	return count
+}
+
 // SlidingDistinctCounter counts distinct values per key, e.g. distinct usernames tried from one client
 // address, over a trailing time window.
 // Create separate instances for training and prediction to keep their state apart.
@@ -108,4 +121,21 @@ func (c *SlidingDistinctCounter) Add(key, value string, timestampMs int64) (int6
 	window.entries = append(window.entries, timestampedValue{timestampMs: timestampMs, value: value})
 	window.countsByValue[value]++
 	return int64(len(window.countsByValue)), nil
+}
+
+// CountAt returns the number of distinct values for the key in (timestamp - duration, timestamp] without
+// recording a value. It reads only, so it never fails on an earlier timestamp.
+func (c *SlidingDistinctCounter) CountAt(key string, timestampMs int64) int64 {
+	window := c.windowsByKey[key]
+	if window == nil {
+		return 0
+	}
+	cutoffMs := timestampMs - c.durationMs
+	valuesInWindow := make(map[string]bool)
+	for _, entry := range window.entries {
+		if entry.timestampMs > cutoffMs && entry.timestampMs <= timestampMs {
+			valuesInWindow[entry.value] = true
+		}
+	}
+	return int64(len(valuesInWindow))
 }

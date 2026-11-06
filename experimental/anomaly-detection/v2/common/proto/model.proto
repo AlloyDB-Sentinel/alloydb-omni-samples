@@ -207,6 +207,91 @@ message LoginWindowStats {
   int64 max = 5;
 }
 
+// The checks run on each connection event during detection.
+enum LoginCheck {
+  LOGIN_CHECK_UNSPECIFIED = 0;
+
+  // The client address never logged in successfully during training.
+  LOGIN_CHECK_NEW_CLIENT_ADDRESS = 1;
+
+  // The username never logged in successfully during training.
+  LOGIN_CHECK_NEW_DB_USER = 2;
+
+  // The event falls in an hour of day with very few training logins.
+  LOGIN_CHECK_ODD_HOUR = 3;
+
+  // Failed logins across the whole database are far above normal.
+  LOGIN_CHECK_FAILED_LOGIN_BURST = 4;
+
+  // Failed logins from this client address are far above normal.
+  LOGIN_CHECK_FAILED_LOGINS_PER_ADDRESS = 5;
+
+  // This client address tried far more usernames than normal.
+  LOGIN_CHECK_DISTINCT_USERS_PER_ADDRESS = 6;
+
+  // A connection from a never-seen address closed before authenticating.
+  LOGIN_CHECK_SCANNER = 7;
+}
+
+// A check that needs no settings besides on or off and its weight.
+message LoginSeenCheckConfig {
+  bool enabled = 1;
+
+  // Added to the score when the check fires.
+  double weight = 2;
+}
+
+message LoginOddHourCheckConfig {
+  bool enabled = 1;
+  double weight = 2;
+
+  // Fires when the hour's share of training logins, smoothed as
+  // (logins in hour + 1) / (all logins + 24), is below this value.
+  double max_hour_share = 3;
+}
+
+// A check on one sliding window. It fires when the window's value reaches
+// max(min_count, training mean + std_dev_multiplier * training std_dev).
+message LoginWindowCheckConfig {
+  bool enabled = 1;
+  double weight = 2;
+
+  // Which of the profile's windows for this check's signal to use. When
+  // unset, the first window with that signal is used.
+  google.protobuf.Duration window = 3;
+
+  double std_dev_multiplier = 4;
+
+  // Floor for the threshold. Needed because quiet training windows often
+  // have a spread of 0, which would make one extra event look anomalous.
+  int64 min_count = 5;
+}
+
+// Settings for scoring connection events against a login profile. Every
+// check that fires adds its weight, and an event whose total reaches
+// alert_line is flagged.
+message LoginDetectionConfig {
+  double alert_line = 1;
+
+  LoginSeenCheckConfig new_client_address = 2;
+  LoginSeenCheckConfig new_db_user = 3;
+  LoginOddHourCheckConfig odd_hour = 4;
+
+  // Uses a LOGIN_WINDOW_SIGNAL_FAILED_LOGINS window.
+  LoginWindowCheckConfig failed_login_burst = 5;
+
+  // Uses a LOGIN_WINDOW_SIGNAL_FAILED_LOGINS_PER_ADDRESS window.
+  LoginWindowCheckConfig failed_logins_per_address = 6;
+
+  // Uses a LOGIN_WINDOW_SIGNAL_DISTINCT_USERS_PER_ADDRESS window.
+  LoginWindowCheckConfig distinct_users_per_address = 7;
+
+  // Uses a LOGIN_WINDOW_SIGNAL_DROPPED_CONNECTIONS_PER_ADDRESS window. Only
+  // min_count applies, since normal traffic is expected to have no dropped
+  // connections at all.
+  LoginWindowCheckConfig scanner = 8;
+}
+
 message LoginProfileScenario {
   LoginProfileModel model_data = 1;
   LoginProfileTrainingConfig config = 2;
