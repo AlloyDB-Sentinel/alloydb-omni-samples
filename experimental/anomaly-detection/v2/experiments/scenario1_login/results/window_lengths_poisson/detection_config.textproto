@@ -1,0 +1,73 @@
+# proto-file: experimental/anomaly-detection/v2/common/proto/model.proto
+# proto-message: LoginDetectionConfig
+#
+# Same as v1/client/login_detection_config.textproto, but the failure and
+# spray window checks use the Poisson threshold (1 in a million under normal
+# traffic) instead of mean + k * std, with no minimum count. Used to compare
+# the two threshold modes in the window-length sweep.
+# that fires adds its weight to the event's score, and an event whose score
+# reaches alert_line is flagged. These are starting values; tune them on the
+# validation weeks only.
+
+alert_line: 3
+
+# The client address never logged in successfully during training. Weak alone,
+# since a known user on a new laptop also looks like this.
+new_client_address {
+  enabled: true
+  weight: 2
+}
+
+# The username never logged in successfully during training.
+new_db_user {
+  enabled: true
+  weight: 3
+}
+
+# The event's UTC hour had under 1% of training logins. Weight 3 lets it flag a
+# login alone: the check-weight sweep (results/check_weights) raised the type
+# average from 74.9% to 91.6% for about 2.4 more false alarms a day.
+odd_hour {
+  enabled: true
+  weight: 3
+  max_hour_share: 0.01
+}
+
+# Window thresholds are max(min_count, training mean + std_dev_multiplier *
+# training std_dev). Each window check reads the first profile window with its
+# signal; set `window { seconds: N }` to pick a specific length.
+
+# Failed logins across the whole database: burst password guessing.
+failed_login_burst {
+  enabled: true
+  weight: 2
+  std_dev_multiplier: 4
+  min_count: 1
+  max_poisson_tail_probability: 1e-6
+}
+
+# Failed logins from one address: one source guessing passwords.
+failed_logins_per_address {
+  enabled: true
+  weight: 2
+  std_dev_multiplier: 4
+  min_count: 1
+  max_poisson_tail_probability: 1e-6
+}
+
+# Different usernames tried from one address: password spraying.
+distinct_users_per_address {
+  enabled: true
+  weight: 3
+  std_dev_multiplier: 4
+  min_count: 1
+  max_poisson_tail_probability: 1e-6
+}
+
+# Connections from a never-seen address that close before logging in. Normal
+# traffic has none, so only min_count applies.
+scanner {
+  enabled: true
+  weight: 3
+  min_count: 1
+}

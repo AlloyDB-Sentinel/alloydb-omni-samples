@@ -28,6 +28,9 @@ It writes to `results/` (or `--output`):
 - `summary.csv`: every combination averaged over the seeds.
 - `per_seed.csv`: every combination on every seed, for auditing.
 
+The CSV files are not committed, since they are large data files. Rerun the
+sweep to regenerate them. The committed `experiment_report.md` has the results.
+
 Settings are ranked by F1 averaged over seeds. `--objective_beta=2` ranks by F2
 instead, which counts recall twice as much as precision. Disk use peaks at about
 one seed's generated data (2.4 GB at the current generator settings) and is
