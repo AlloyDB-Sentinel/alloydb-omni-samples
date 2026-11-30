@@ -2,6 +2,7 @@ package common
 
 import (
 	"fmt"
+	"sort"
 	"time"
 )
 
@@ -51,14 +52,12 @@ func (c *SlidingEventCounter) Add(key string, timestampMs int64) (int64, error) 
 // CountAt returns the key's event count in (timestamp - duration, timestamp] without recording an event.
 // It reads only, so it never fails on an earlier timestamp.
 func (c *SlidingEventCounter) CountAt(key string, timestampMs int64) int64 {
+	// Timestamps are kept in order, so both window edges can be found by binary search.
+	timestampsMs := c.timestampsByKey[key]
 	cutoffMs := timestampMs - c.durationMs
-	var count int64
-	for _, eventTimestampMs := range c.timestampsByKey[key] {
-		if eventTimestampMs > cutoffMs && eventTimestampMs <= timestampMs {
-			count++
-		}
-	}
-	return count
+	firstInWindow := sort.Search(len(timestampsMs), func(i int) bool { return timestampsMs[i] > cutoffMs })
+	firstAfterWindow := sort.Search(len(timestampsMs), func(i int) bool { return timestampsMs[i] > timestampMs })
+	return int64(max(firstAfterWindow-firstInWindow, 0))
 }
 
 // SlidingDistinctCounter counts distinct values per key, e.g. distinct usernames tried from one client
