@@ -2,6 +2,9 @@ syntax = "proto3";
 
 package experimental.anomaly_detection.v2.common.proto;
 
+import "v1/generator/proto/connection_event.proto";
+import "v2/common/proto/model.proto";
+
 option go_package = "github.com/GoogleCloudPlatform/alloydb-omni-samples/experimental/anomaly-detection/v2/common/proto;commonpb";
 
 // Represents the structural finding output by the anomaly detection service.
@@ -17,4 +20,35 @@ message AnomalyFinding {
 
   // Measure ML model's level of certainty in its prediction.
   double confidence_score = 7;
+}
+
+// One check that fired on a connection event.
+message LoginCheckResult {
+  LoginCheck check = 1;
+
+  // Weight added to the score.
+  double weight = 2;
+
+  // Plain explanation, e.g. "12 failed logins from 198.51.100.23 in 15m0s,
+  // threshold 5".
+  string reason = 3;
+}
+
+// Detection result for one connection event (Scenario-4: Suspicious Logins).
+message LoginFinding {
+  // The event as read, including its ground truth label. Detection never
+  // reads the label; it is carried along only so a grader can compare.
+  experimental.anomaly_detection.v1.generator.proto.ConnectionEvent event = 1;
+
+  // True when the event matched the profile's ignore rules and was not
+  // scored, e.g. the AlloyDB health agent.
+  bool is_ignored = 2;
+
+  // Sum of the weights of the checks that fired.
+  double score = 3;
+
+  // True when score reached the alert line.
+  bool is_flagged = 4;
+
+  repeated LoginCheckResult fired_checks = 5;
 }

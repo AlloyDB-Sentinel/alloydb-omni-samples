@@ -9,6 +9,7 @@
 package commonpb
 
 import (
+	proto "github.com/GoogleCloudPlatform/alloydb-omni-samples/experimental/anomaly-detection/v1/generator/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -168,11 +169,240 @@ func (b0 AnomalyFinding_builder) Build() *AnomalyFinding {
 	return m0
 }
 
+// One check that fired on a connection event.
+type LoginCheckResult struct {
+	state protoimpl.MessageState `protogen:"hybrid.v1"`
+	Check LoginCheck             `protobuf:"varint,1,opt,name=check,proto3,enum=experimental.anomaly_detection.v2.common.proto.LoginCheck" json:"check,omitempty"`
+	// Weight added to the score.
+	Weight float64 `protobuf:"fixed64,2,opt,name=weight,proto3" json:"weight,omitempty"`
+	// Plain explanation, e.g. "12 failed logins from 198.51.100.23 in 15m0s,
+	// threshold 5".
+	Reason        string `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginCheckResult) Reset() {
+	*x = LoginCheckResult{}
+	mi := &file_v2_common_proto_anomaly_finding_entry_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginCheckResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginCheckResult) ProtoMessage() {}
+
+func (x *LoginCheckResult) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_anomaly_finding_entry_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *LoginCheckResult) GetCheck() LoginCheck {
+	if x != nil {
+		return x.Check
+	}
+	return LoginCheck_LOGIN_CHECK_UNSPECIFIED
+}
+
+func (x *LoginCheckResult) GetWeight() float64 {
+	if x != nil {
+		return x.Weight
+	}
+	return 0
+}
+
+func (x *LoginCheckResult) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *LoginCheckResult) SetCheck(v LoginCheck) {
+	x.Check = v
+}
+
+func (x *LoginCheckResult) SetWeight(v float64) {
+	x.Weight = v
+}
+
+func (x *LoginCheckResult) SetReason(v string) {
+	x.Reason = v
+}
+
+type LoginCheckResult_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Check LoginCheck
+	// Weight added to the score.
+	Weight float64
+	// Plain explanation, e.g. "12 failed logins from 198.51.100.23 in 15m0s,
+	// threshold 5".
+	Reason string
+}
+
+func (b0 LoginCheckResult_builder) Build() *LoginCheckResult {
+	m0 := &LoginCheckResult{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Check = b.Check
+	x.Weight = b.Weight
+	x.Reason = b.Reason
+	return m0
+}
+
+// Detection result for one connection event (Scenario-4: Suspicious Logins).
+type LoginFinding struct {
+	state protoimpl.MessageState `protogen:"hybrid.v1"`
+	// The event as read, including its ground truth label. Detection never
+	// reads the label; it is carried along only so a grader can compare.
+	Event *proto.ConnectionEvent `protobuf:"bytes,1,opt,name=event,proto3" json:"event,omitempty"`
+	// True when the event matched the profile's ignore rules and was not
+	// scored, e.g. the AlloyDB health agent.
+	IsIgnored bool `protobuf:"varint,2,opt,name=is_ignored,json=isIgnored,proto3" json:"is_ignored,omitempty"`
+	// Sum of the weights of the checks that fired.
+	Score float64 `protobuf:"fixed64,3,opt,name=score,proto3" json:"score,omitempty"`
+	// True when score reached the alert line.
+	IsFlagged     bool                `protobuf:"varint,4,opt,name=is_flagged,json=isFlagged,proto3" json:"is_flagged,omitempty"`
+	FiredChecks   []*LoginCheckResult `protobuf:"bytes,5,rep,name=fired_checks,json=firedChecks,proto3" json:"fired_checks,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginFinding) Reset() {
+	*x = LoginFinding{}
+	mi := &file_v2_common_proto_anomaly_finding_entry_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginFinding) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginFinding) ProtoMessage() {}
+
+func (x *LoginFinding) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_anomaly_finding_entry_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *LoginFinding) GetEvent() *proto.ConnectionEvent {
+	if x != nil {
+		return x.Event
+	}
+	return nil
+}
+
+func (x *LoginFinding) GetIsIgnored() bool {
+	if x != nil {
+		return x.IsIgnored
+	}
+	return false
+}
+
+func (x *LoginFinding) GetScore() float64 {
+	if x != nil {
+		return x.Score
+	}
+	return 0
+}
+
+func (x *LoginFinding) GetIsFlagged() bool {
+	if x != nil {
+		return x.IsFlagged
+	}
+	return false
+}
+
+func (x *LoginFinding) GetFiredChecks() []*LoginCheckResult {
+	if x != nil {
+		return x.FiredChecks
+	}
+	return nil
+}
+
+func (x *LoginFinding) SetEvent(v *proto.ConnectionEvent) {
+	x.Event = v
+}
+
+func (x *LoginFinding) SetIsIgnored(v bool) {
+	x.IsIgnored = v
+}
+
+func (x *LoginFinding) SetScore(v float64) {
+	x.Score = v
+}
+
+func (x *LoginFinding) SetIsFlagged(v bool) {
+	x.IsFlagged = v
+}
+
+func (x *LoginFinding) SetFiredChecks(v []*LoginCheckResult) {
+	x.FiredChecks = v
+}
+
+func (x *LoginFinding) HasEvent() bool {
+	if x == nil {
+		return false
+	}
+	return x.Event != nil
+}
+
+func (x *LoginFinding) ClearEvent() {
+	x.Event = nil
+}
+
+type LoginFinding_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The event as read, including its ground truth label. Detection never
+	// reads the label; it is carried along only so a grader can compare.
+	Event *proto.ConnectionEvent
+	// True when the event matched the profile's ignore rules and was not
+	// scored, e.g. the AlloyDB health agent.
+	IsIgnored bool
+	// Sum of the weights of the checks that fired.
+	Score float64
+	// True when score reached the alert line.
+	IsFlagged   bool
+	FiredChecks []*LoginCheckResult
+}
+
+func (b0 LoginFinding_builder) Build() *LoginFinding {
+	m0 := &LoginFinding{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Event = b.Event
+	x.IsIgnored = b.IsIgnored
+	x.Score = b.Score
+	x.IsFlagged = b.IsFlagged
+	x.FiredChecks = b.FiredChecks
+	return m0
+}
+
 var File_v2_common_proto_anomaly_finding_entry_proto protoreflect.FileDescriptor
 
 const file_v2_common_proto_anomaly_finding_entry_proto_rawDesc = "" +
 	"\n" +
-	"+v2/common/proto/anomaly_finding_entry.proto\x12.experimental.anomaly_detection.v2.common.proto\"\xa7\x02\n" +
+	"+v2/common/proto/anomaly_finding_entry.proto\x12.experimental.anomaly_detection.v2.common.proto\x1a)v1/generator/proto/connection_event.proto\x1a\x1bv2/common/proto/model.proto\"\xa7\x02\n" +
 	"\x0eAnomalyFinding\x12!\n" +
 	"\ftimestamp_ms\x18\x01 \x01(\x03R\vtimestampMs\x12\x17\n" +
 	"\adb_user\x18\x02 \x01(\tR\x06dbUser\x12\x17\n" +
@@ -180,18 +410,37 @@ const file_v2_common_proto_anomaly_finding_entry_proto_rawDesc = "" +
 	"\x0fquery_statement\x18\x04 \x01(\tR\x0equeryStatement\x12:\n" +
 	"\x19normalized_query_template\x18\x05 \x01(\tR\x17normalizedQueryTemplate\x120\n" +
 	"\x14is_anomalous_predict\x18\x06 \x01(\bR\x12isAnomalousPredict\x12)\n" +
-	"\x10confidence_score\x18\a \x01(\x01R\x0fconfidenceScoreBmZkgithub.com/GoogleCloudPlatform/alloydb-omni-samples/experimental/anomaly-detection/v2/common/proto;commonpbb\x06proto3"
+	"\x10confidence_score\x18\a \x01(\x01R\x0fconfidenceScore\"\x94\x01\n" +
+	"\x10LoginCheckResult\x12P\n" +
+	"\x05check\x18\x01 \x01(\x0e2:.experimental.anomaly_detection.v2.common.proto.LoginCheckR\x05check\x12\x16\n" +
+	"\x06weight\x18\x02 \x01(\x01R\x06weight\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\"\xa1\x02\n" +
+	"\fLoginFinding\x12X\n" +
+	"\x05event\x18\x01 \x01(\v2B.experimental.anomaly_detection.v1.generator.proto.ConnectionEventR\x05event\x12\x1d\n" +
+	"\n" +
+	"is_ignored\x18\x02 \x01(\bR\tisIgnored\x12\x14\n" +
+	"\x05score\x18\x03 \x01(\x01R\x05score\x12\x1d\n" +
+	"\n" +
+	"is_flagged\x18\x04 \x01(\bR\tisFlagged\x12c\n" +
+	"\ffired_checks\x18\x05 \x03(\v2@.experimental.anomaly_detection.v2.common.proto.LoginCheckResultR\vfiredChecksBmZkgithub.com/GoogleCloudPlatform/alloydb-omni-samples/experimental/anomaly-detection/v2/common/proto;commonpbb\x06proto3"
 
-var file_v2_common_proto_anomaly_finding_entry_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_v2_common_proto_anomaly_finding_entry_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_v2_common_proto_anomaly_finding_entry_proto_goTypes = []any{
-	(*AnomalyFinding)(nil), // 0: experimental.anomaly_detection.v2.common.proto.AnomalyFinding
+	(*AnomalyFinding)(nil),        // 0: experimental.anomaly_detection.v2.common.proto.AnomalyFinding
+	(*LoginCheckResult)(nil),      // 1: experimental.anomaly_detection.v2.common.proto.LoginCheckResult
+	(*LoginFinding)(nil),          // 2: experimental.anomaly_detection.v2.common.proto.LoginFinding
+	(LoginCheck)(0),               // 3: experimental.anomaly_detection.v2.common.proto.LoginCheck
+	(*proto.ConnectionEvent)(nil), // 4: experimental.anomaly_detection.v1.generator.proto.ConnectionEvent
 }
 var file_v2_common_proto_anomaly_finding_entry_proto_depIdxs = []int32{
-	0, // [0:0] is the sub-list for method output_type
-	0, // [0:0] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	3, // 0: experimental.anomaly_detection.v2.common.proto.LoginCheckResult.check:type_name -> experimental.anomaly_detection.v2.common.proto.LoginCheck
+	4, // 1: experimental.anomaly_detection.v2.common.proto.LoginFinding.event:type_name -> experimental.anomaly_detection.v1.generator.proto.ConnectionEvent
+	1, // 2: experimental.anomaly_detection.v2.common.proto.LoginFinding.fired_checks:type_name -> experimental.anomaly_detection.v2.common.proto.LoginCheckResult
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_v2_common_proto_anomaly_finding_entry_proto_init() }
@@ -199,13 +448,14 @@ func file_v2_common_proto_anomaly_finding_entry_proto_init() {
 	if File_v2_common_proto_anomaly_finding_entry_proto != nil {
 		return
 	}
+	file_v2_common_proto_model_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_v2_common_proto_anomaly_finding_entry_proto_rawDesc), len(file_v2_common_proto_anomaly_finding_entry_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   1,
+			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

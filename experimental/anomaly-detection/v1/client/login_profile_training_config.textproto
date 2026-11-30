@@ -1,0 +1,71 @@
+# proto-file: experimental/anomaly-detection/v2/common/proto/model.proto
+# proto-message: LoginProfileTrainingConfig
+#
+# Settings for building the database login profile from train.binproto.
+# Logins matching these rules are skipped entirely, so they do not count as
+# seen addresses or users and do not affect the hourly averages.
+
+# AlloyDB's own health agent connects every minute and would swamp the hourly
+# login averages.
+ignored_db_users: "alloydbadmin"
+
+# Local connections from the database host itself.
+ignored_client_cidrs: "127.0.0.0/8"
+ignored_client_cidrs: "::1/128"
+
+# Sliding windows. Each counts one kind of event over a trailing time span, in
+# training and later in detection. Change a window length here to try a
+# different one; list the same signal twice to compare two lengths in one run.
+
+# Failed logins across the whole database: catches burst password guessing.
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_FAILED_LOGINS
+  window { seconds: 900 }
+}
+
+# Failed logins from one address: catches one source guessing passwords.
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_FAILED_LOGINS_PER_ADDRESS
+  window { seconds: 900 }
+}
+
+# Distinct usernames tried from one address: catches password spraying.
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_DISTINCT_USERS_PER_ADDRESS
+  window { seconds: 3600 }
+}
+
+# All connections and dropped connections from one address: catch scanners.
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_CONNECTIONS_PER_ADDRESS
+  window { seconds: 3600 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_DROPPED_CONNECTIONS_PER_ADDRESS
+  window { seconds: 3600 }
+}
+
+# Successful logins across the whole database: catches a sudden login spike.
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_SUCCESSFUL_LOGINS
+  window { seconds: 3600 }
+}
+
+# Lengths picked by the window-length sweep (v2/experiments/scenario1_login/
+# results/window_lengths_*). Detection selects them by length in
+# v1/client/login_detection_config.textproto.
+
+# 1-minute failed logins across the database: with a Poisson threshold it caught
+# 93% of burst logins on its own at about 5 false fires a day, against 75% and
+# 32 false fires a day for the 15-minute window.
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_FAILED_LOGINS
+  window { seconds: 60 }
+}
+
+# 24-hour distinct users per address: caught 99.5% of password spray logins on
+# its own with no false fires, against 96.4% for 1 hour.
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_DISTINCT_USERS_PER_ADDRESS
+  window { seconds: 86400 }
+}
