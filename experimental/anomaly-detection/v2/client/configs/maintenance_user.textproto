@@ -1,0 +1,25 @@
+# proto-file: v2/client/proto/experiment.proto
+# proto-message: experimental.anomaly_detection.v2.client.proto.MarkovExperimentConfig
+# Baseline is loaded directly from the upstream maintenance_user workload.
+# Profile source: origin/feat/scenario-3-markov-generator @ f0c3e2bd1772468a2af71bbc61c96098ce4cbc38.
+generator_config_path: "v1/client/markov_maintenance_user_config.textproto"
+training_actions: 30000
+training_seed: 42
+training_config { max_n: 3 window_length: 300 }
+calibration_percentile: 0.99
+calibration_actions: 300000
+calibration_seed: 43
+validation_actions: 30000
+validation_seed: 44
+
+# Independent validation using this profile's own actions; default 1% anomalous records.
+scoring_config { standard_deviation_floor_count: 1 }
+independent_anomalies {
+  # Independent weights; no normal-transition or workflow-validity constraints.
+  chunk_actions: 30
+  completion_min_ms: 1
+  completion_max_ms: 10
+  # Concentrate one familiar action instead of modestly increasing all DDL.
+  preferred_templates: "ALTER TABLE products ADD COLUMN flag_%v BOOLEAN DEFAULT false"
+  preferred_probability: 0.9
+}

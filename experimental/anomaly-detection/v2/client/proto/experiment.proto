@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package experimental.anomaly_detection.v2.client.proto;
+
+import "v2/common/proto/model.proto";
+import "v1/generator/proto/query_template_config.proto";
+
+option go_package = "github.com/GoogleCloudPlatform/alloydb-omni-samples/experimental/anomaly-detection/v2/client/proto;clientpb";
+
+// Reproducible normal-training experiment. Paths are relative to the working
+// directory, matching the existing generator/client command conventions.
+message MarkovExperimentConfig {
+  string generator_config_path = 1;
+  int64 training_actions = 2;
+  int64 training_seed = 3;
+  int64 start_time_ms = 4;
+  experimental.anomaly_detection.v2.common.proto.NGramHistogramTrainingConfig
+      training_config = 5;
+  // Empirical percentile fitted to a separate normal calibration stream.
+  double calibration_percentile = 6;
+  optional int64 calibration_actions = 7; // Default 300000 (1000 windows).
+  optional int64 calibration_seed = 8; // Default 43.
+  optional int64 validation_actions = 9; // Default 30000.
+  optional int64 validation_seed = 10; // Default 44.
+  // Used only for generated validation; training/calibration stay normal.
+  reserved 11; // Legacy transition-override profiles are replaced by graph paths.
+  reserved "anomaly_profiles";
+  repeated experimental.anomaly_detection.v1.generator.proto.MarkovInjection
+      injections = 12;
+  experimental.anomaly_detection.v2.common.proto.NGramScoringConfig scoring_config = 13;
+  IndependentAnomalyConfig independent_anomalies = 14;
+}
+
+// Validation-only independent generator; random chunk placement ignores windows.
+message IndependentAnomalyConfig {
+  // If empty, use normal templates. Otherwise use only the union of these configs.
+  repeated string alphabet_config_paths = 1;
+  int64 chunk_actions = 2; // Default 30; final chunk consumes the remaining budget.
+  optional int64 completion_min_ms = 3; // Default 1.
+  optional int64 completion_max_ms = 4; // Default 10.
+  // Optional explicit bias; without it, graph rows remain fully random.
+  repeated string preferred_templates = 5;
+  // Combined probability of preferred templates in every row and start draw.
+  optional double preferred_probability = 6; // Default 0.9 when templates are set.
+  // Fraction of validation actions that are anomalous, in [0,1]. Default 0.01.
+  // validation_actions * anomaly_proportion must be a whole number of actions.
+  optional double anomaly_proportion = 7;
+  // Match training action-type counts (largest-remainder rounding), then shuffle
+  // the anomaly stream. Preserves unigrams without normal transition rules.
+  // Mutually exclusive with explicit alphabets and preferred-template biases.
+  bool match_training_unigrams = 8;
+}
