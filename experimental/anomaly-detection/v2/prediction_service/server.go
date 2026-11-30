@@ -97,6 +97,9 @@ func (s *predictionServer) Predict(ctx context.Context, req *predictionpb.Predic
 
 	var models []service.Model
 	for _, item := range items {
+		if item.proto.HasNgramHistogram() && !item.proto.GetNgramHistogram().HasCalibration() {
+			return nil, status.Error(codes.FailedPrecondition, "calibrate the n-gram model before prediction")
+		}
 		m, err := modelFromProto(item.proto)
 		if err != nil {
 			return nil, status.Errorf(codes.Internal, "failed to initialize model from %q: %v", item.entry.GetModelLocation(), err)
@@ -171,6 +174,13 @@ func matchesModelFilter(filter *predictionpb.ModelFilter, entry *predictionpb.Mo
 
 	// 2. Scenario config filter
 	switch filter.WhichScenarioConfigFilter() {
+	case predictionpb.ModelFilter_NgramHistogram_case:
+		cfg := entry.GetNgramHistogramConfig()
+		if cfg == nil {
+			return false
+		}
+		requested := filter.GetNgramHistogram()
+		return (requested.GetMaxN() == 0 || requested.GetMaxN() == cfg.GetMaxN()) && (!requested.HasWindowLength() || requested.GetWindowLength() == cfg.GetWindowLength())
 	case predictionpb.ModelFilter_TrafficDeviation_case:
 		cfg := entry.GetTrafficDeviationConfig()
 		if cfg == nil {
@@ -224,14 +234,15 @@ func findMatchingModels(ctx context.Context, location string, filter *prediction
 	// Case 1: Single model file
 	if stat, err := os.Stat(targetPath); err == nil && !stat.IsDir() {
 		return collectModels(ctx, []string{targetPath}, filter, isPredict)
+	} else if os.IsNotExist(err) && !isPredict && strings.TrimSpace(location) != "" {
+		// Listing an explicitly requested missing location is an empty result.
+		// Prediction and a missing default models directory still report errors.
+		return nil, nil
 	}
 
 	// Case 2: Directory of models (custom dir or default models_dir)
 	entries, err := os.ReadDir(targetPath)
 	if err != nil {
-		if !isPredict && errors.Is(err, os.ErrNotExist) {
-			return nil, nil
-		}
 		if isPredict && loc != "" {
 			return nil, status.Errorf(codes.FailedPrecondition, "failed to load model from %q: %v", targetPath, err)
 		}
@@ -273,6 +284,8 @@ func buildModelEntry(path string, modelProto *modelpb.Model) *predictionpb.Model
 	entry.SetMetadata(modelProto.GetMetadata())
 
 	switch modelProto.WhichScenario() {
+	case modelpb.Model_NgramHistogram_case:
+		entry.SetNgramHistogramConfig(modelProto.GetNgramHistogram().GetConfig())
 	case modelpb.Model_TrafficDeviation_case:
 		entry.SetTrafficDeviationConfig(modelProto.GetTrafficDeviation().GetConfig())
 	case modelpb.Model_VolumetricSpike_case:
@@ -312,6 +325,9 @@ func modelFromProto(pb *modelpb.Model) (service.Model, error) {
 		return nil, fmt.Errorf("model proto is nil")
 	}
 	switch pb.WhichScenario() {
+	case modelpb.Model_NgramHistogram_case:
+		return service.NewNGramScoringModel(pb)
+
 	case modelpb.Model_TrafficDeviation_case:
 		return service.NewTrafficDeviationModel(pb)
 
@@ -346,15 +362,31 @@ func resetModels(models []service.Model) {
 	}
 }
 
+// predictWithLogging runs a model's Predict and logs any scorer error the model
+// surfaces. Models whose Predict degrades a scoring failure to a not-anomalous
+// finding (e.g. NGramScoringModel, R4.4) expose that error via the optional
+// interface{ TakeLastScoreError() error } seam; the finding itself carries no
+// error, so this call site is where the server records that scoring failed.
+// Models without the seam are called exactly as before.
+func predictWithLogging(m service.Model, entry *auditpb.AuditLogEntry) *findingpb.AnomalyFinding {
+	finding := m.Predict(entry)
+	if t, ok := m.(interface{ TakeLastScoreError() error }); ok {
+		if err := t.TakeLastScoreError(); err != nil {
+			log.Printf("ngram window scoring error during prediction: %v", err)
+		}
+	}
+	return finding
+}
+
 func predictSingle(ctx context.Context, models []service.Model, singleLog *auditpb.AuditLogEntry) (*predictionpb.PredictResponse, error) {
 	resp := &predictionpb.PredictResponse{}
 	if len(models) == 1 {
-		resp.SetSingleFinding(models[0].Predict(singleLog))
+		resp.SetSingleFinding(predictWithLogging(models[0], singleLog))
 		return resp, nil
 	}
 	var findings []*findingpb.AnomalyFinding
 	for _, m := range models {
-		findings = append(findings, m.Predict(singleLog))
+		findings = append(findings, predictWithLogging(m, singleLog))
 	}
 	batchResp := &predictionpb.AnomalyFindingBatch{}
 	batchResp.SetFindings(findings)
@@ -368,7 +400,7 @@ func predictBatch(ctx context.Context, models []service.Model, batchLogs *predic
 	var findings []*findingpb.AnomalyFinding
 	for _, m := range models {
 		for _, entry := range batchLogs.GetLogEntries() {
-			findings = append(findings, m.Predict(entry))
+			findings = append(findings, predictWithLogging(m, entry))
 		}
 	}
 	batchResp := &predictionpb.AnomalyFindingBatch{}
@@ -395,7 +427,7 @@ func predictFile(ctx context.Context, models []service.Model, path string) (*pre
 
 	for _, m := range models {
 		err = common.IngestBinProtoStream(ctx, resolvedPath, func(entry *auditpb.AuditLogEntry) error {
-			data, err := prototext.Marshal(m.Predict(entry))
+			data, err := prototext.Marshal(predictWithLogging(m, entry))
 			if err != nil {
 				return status.Errorf(codes.Internal, "failed to marshal finding to textproto: %v", err)
 			}
