@@ -1,0 +1,9 @@
+# Local executables and generated experiment/audit artifacts.
+/bin/
+/output/
+/runs/
+/coverage.out
+*.test
+
+__pycache__/
+*.py[cod]
