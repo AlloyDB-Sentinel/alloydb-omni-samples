@@ -15,16 +15,29 @@ new_client_address {
   weight: 2
 }
 
+# The address is on a network (its first 16 bits, e.g. 10.20.0.0/16) that no
+# successful training login came from. Together with new_client_address this
+# separates a stolen password used from outside the company (new address and
+# new network: 2 + 1 = 3, flagged) from a known user on a new company device
+# (new address only: 2, not flagged).
+new_client_network {
+  enabled: true
+  weight: 1
+  ipv4_prefix_length: 16
+}
+
 # The username never logged in successfully during training.
 new_db_user {
   enabled: true
   weight: 3
 }
 
-# The event's UTC hour had under 1% of training logins.
+# The event's UTC hour had under 1% of training logins. Weight 3 lets it flag a
+# login alone: the check-weight sweep (results/check_weights) raised the type
+# average from 74.9% to 91.6% for about 2.4 more false alarms a day.
 odd_hour {
   enabled: true
-  weight: 1
+  weight: 3
   max_hour_share: 0.01
 }
 
@@ -32,12 +45,16 @@ odd_hour {
 # training std_dev). Each window check reads the first profile window with its
 # signal; set `window { seconds: N }` to pick a specific length.
 
-# Failed logins across the whole database: burst password guessing.
+# Failed logins across the whole database in the last minute: burst password
+# guessing. Uses the Poisson threshold (chance under normal traffic below 1 in a
+# million); the window-length sweep found it fires on far fewer normal logins
+# than mean + k * std at this length.
 failed_login_burst {
   enabled: true
   weight: 2
-  std_dev_multiplier: 4
-  min_count: 5
+  window { seconds: 60 }
+  min_count: 1
+  max_poisson_tail_probability: 1e-6
 }
 
 # Failed logins from one address: one source guessing passwords.
@@ -48,12 +65,14 @@ failed_logins_per_address {
   min_count: 5
 }
 
-# Different usernames tried from one address: password spraying.
+# Different usernames tried from one address in the last 24 hours: password
+# spraying.
 distinct_users_per_address {
   enabled: true
   weight: 3
   std_dev_multiplier: 4
   min_count: 3
+  window { seconds: 86400 }
 }
 
 # Connections from a never-seen address that close before logging in. Normal
