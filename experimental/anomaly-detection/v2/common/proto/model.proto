@@ -231,6 +231,10 @@ enum LoginCheck {
 
   // A connection from a never-seen address closed before authenticating.
   LOGIN_CHECK_SCANNER = 7;
+
+  // The client address is on a network (e.g. 10.20.0.0/16) that no successful
+  // training login came from.
+  LOGIN_CHECK_NEW_CLIENT_NETWORK = 8;
 }
 
 // A check that needs no settings besides on or off and its weight.
@@ -239,6 +243,19 @@ message LoginSeenCheckConfig {
 
   // Added to the score when the check fires.
   double weight = 2;
+}
+
+// The network a client address belongs to is its first prefix-length bits,
+// e.g. 10.20.6.21 is on 10.20.0.0/16 with an IPv4 prefix length of 16.
+message LoginNetworkCheckConfig {
+  bool enabled = 1;
+  double weight = 2;
+
+  // Network size for IPv4 addresses, 1 to 32. Defaults to 16 when unset.
+  int32 ipv4_prefix_length = 3;
+
+  // Network size for IPv6 addresses, 1 to 128. Defaults to 48 when unset.
+  int32 ipv6_prefix_length = 4;
 }
 
 message LoginOddHourCheckConfig {
@@ -251,7 +268,9 @@ message LoginOddHourCheckConfig {
 }
 
 // A check on one sliding window. It fires when the window's value reaches
-// max(min_count, training mean + std_dev_multiplier * training std_dev).
+// max(min_count, training limit). The training limit is
+// training mean + std_dev_multiplier * training std_dev, or the Poisson limit
+// when max_poisson_tail_probability is set.
 message LoginWindowCheckConfig {
   bool enabled = 1;
   double weight = 2;
@@ -265,6 +284,14 @@ message LoginWindowCheckConfig {
   // Floor for the threshold. Needed because quiet training windows often
   // have a spread of 0, which would make one extra event look anomalous.
   int64 min_count = 5;
+
+  // When positive, replaces mean + std_dev_multiplier * std_dev with a Poisson
+  // limit: the smallest count whose chance under normal traffic is below this
+  // probability, e.g. 1e-6. Window values are recorded at each counted event,
+  // so a value is that event plus the others in the window; the others are
+  // modelled as Poisson with mean (training mean - 1). std_dev_multiplier is
+  // ignored in this mode.
+  double max_poisson_tail_probability = 6;
 }
 
 // Settings for scoring connection events against a login profile. Every
@@ -290,6 +317,10 @@ message LoginDetectionConfig {
   // min_count applies, since normal traffic is expected to have no dropped
   // connections at all.
   LoginWindowCheckConfig scanner = 8;
+
+  // Separates a known user on a new company device (new address, known
+  // network) from a stolen password used from elsewhere (new network).
+  LoginNetworkCheckConfig new_client_network = 9;
 }
 
 message LoginProfileScenario {

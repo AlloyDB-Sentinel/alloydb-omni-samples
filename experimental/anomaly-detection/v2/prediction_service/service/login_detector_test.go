@@ -395,3 +395,132 @@ func TestNewLoginDetectorRejectsInvalidSetup(t *testing.T) {
 		t.Errorf("NewLoginDetector() with nil config error = nil, want error")
 	}
 }
+
+func TestPoissonWindowLimit(t *testing.T) {
+	tests := []struct {
+		name               string
+		trainingMean       float64
+		maxTailProbability float64
+		want               int64
+	}{
+		// Nothing else ever shared the window in training, so any value is unusual.
+		{name: "never_counted", trainingMean: 0, maxTailProbability: 1e-6, want: 1},
+		// Events were always alone in their window, so only a second one is unusual.
+		{name: "always_alone", trainingMean: 1, maxTailProbability: 1e-6, want: 2},
+		// One other event on average: P(4 or more others) = 0.019 is the first tail under 0.05.
+		{name: "one_other_loose", trainingMean: 2, maxTailProbability: 0.05, want: 5},
+		// P(9 or more others) = 1.1e-6 is just above 1e-6; P(10 or more) = 1.0e-7 is below it.
+		{name: "one_other_strict", trainingMean: 2, maxTailProbability: 1e-6, want: 11},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := poissonWindowLimit(test.trainingMean, test.maxTailProbability); got != test.want {
+				t.Errorf("poissonWindowLimit(%v, %v) = %d, want %d", test.trainingMean, test.maxTailProbability, got, test.want)
+			}
+		})
+	}
+	// A stricter probability never lowers the limit.
+	previousLimit := int64(0)
+	for _, maxTailProbability := range []float64{0.1, 1e-3, 1e-6, 1e-9, 1e-12} {
+		limit := poissonWindowLimit(25, maxTailProbability)
+		if limit < previousLimit {
+			t.Errorf("poissonWindowLimit(25, %v) = %d, below the limit %d for a looser probability", maxTailProbability, limit, previousLimit)
+		}
+		previousLimit = limit
+	}
+}
+
+func TestLoginDetectorPoissonThreshold(t *testing.T) {
+	config := newDetectorTestConfig()
+	// Per-address failures had a training mean of 1 (always alone), so the Poisson limit is 2.
+	config.GetFailedLoginsPerAddress().SetMaxPoissonTailProbability(1e-6)
+	config.GetFailedLoginsPerAddress().SetMinCount(1)
+	detector, err := NewLoginDetector(newDetectorTestProfile(), config)
+	if err != nil {
+		t.Fatalf("NewLoginDetector() error = %v", err)
+	}
+	firedCheckNames(t, detector, newDetectorEvent(0, 14, "10.20.0.11", "alice", authFailed))
+	gotChecks, _, _ := firedCheckNames(t, detector, newDetectorEvent(1, 14, "10.20.0.11", "alice", authFailed))
+	if !containsCheck(gotChecks, modelpb.LoginCheck_LOGIN_CHECK_FAILED_LOGINS_PER_ADDRESS) {
+		t.Errorf("second failure fired %v, want FAILED_LOGINS_PER_ADDRESS at a Poisson limit of 2", gotChecks)
+	}
+
+	config.GetFailedLoginBurst().SetMaxPoissonTailProbability(1)
+	if _, err := NewLoginDetector(newDetectorTestProfile(), config); err == nil {
+		t.Errorf("NewLoginDetector() with max_poisson_tail_probability 1 error = nil, want error")
+	}
+}
+
+func newNetworkCheckConfig(weight float64, ipv4PrefixLength int32) *modelpb.LoginNetworkCheckConfig {
+	checkConfig := &modelpb.LoginNetworkCheckConfig{}
+	checkConfig.SetEnabled(true)
+	checkConfig.SetWeight(weight)
+	checkConfig.SetIpv4PrefixLength(ipv4PrefixLength)
+	return checkConfig
+}
+
+func TestLoginDetectorNewClientNetwork(t *testing.T) {
+	config := newDetectorTestConfig()
+	config.SetNewClientNetwork(newNetworkCheckConfig(1, 16))
+	tests := []struct {
+		name        string
+		event       *genpb.ConnectionEvent
+		wantChecks  []modelpb.LoginCheck
+		wantFlagged bool
+	}{
+		{
+			// A known user on a new company laptop: new address, but 10.20.0.0/16 is a known network.
+			name:       "new_device_on_known_network",
+			event:      newDetectorEvent(0, 14, "10.20.6.21", "bob", authorized),
+			wantChecks: []modelpb.LoginCheck{modelpb.LoginCheck_LOGIN_CHECK_NEW_CLIENT_ADDRESS},
+		},
+		{
+			// The same user's password used from outside: new address and new network.
+			name:  "stolen_password_from_new_network",
+			event: newDetectorEvent(0, 14, "192.0.2.45", "bob", authorized),
+			wantChecks: []modelpb.LoginCheck{
+				modelpb.LoginCheck_LOGIN_CHECK_NEW_CLIENT_ADDRESS,
+				modelpb.LoginCheck_LOGIN_CHECK_NEW_CLIENT_NETWORK,
+			},
+			wantFlagged: true,
+		},
+		{
+			name:  "known_address",
+			event: newDetectorEvent(0, 14, "10.20.0.11", "alice", authorized),
+		},
+		{
+			// A local socket has no address to put on a network.
+			name:       "unparseable_address",
+			event:      newDetectorEvent(0, 14, "[local]", "alice", authorized),
+			wantChecks: []modelpb.LoginCheck{modelpb.LoginCheck_LOGIN_CHECK_NEW_CLIENT_ADDRESS},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			detector, err := NewLoginDetector(newDetectorTestProfile(), config)
+			if err != nil {
+				t.Fatalf("NewLoginDetector() error = %v", err)
+			}
+			gotChecks, _, gotFlagged := firedCheckNames(t, detector, test.event)
+			if !equalChecks(gotChecks, test.wantChecks) || gotFlagged != test.wantFlagged {
+				t.Errorf("fired %v, flagged %v, want %v, %v", gotChecks, gotFlagged, test.wantChecks, test.wantFlagged)
+			}
+		})
+	}
+
+	// With /24 networks, the new laptop's 10.20.6.0/24 is new too.
+	config.SetNewClientNetwork(newNetworkCheckConfig(1, 24))
+	detector, err := NewLoginDetector(newDetectorTestProfile(), config)
+	if err != nil {
+		t.Fatalf("NewLoginDetector() error = %v", err)
+	}
+	gotChecks, _, _ := firedCheckNames(t, detector, newDetectorEvent(0, 14, "10.20.6.21", "bob", authorized))
+	if !containsCheck(gotChecks, modelpb.LoginCheck_LOGIN_CHECK_NEW_CLIENT_NETWORK) {
+		t.Errorf("new laptop with /24 networks fired %v, want NEW_CLIENT_NETWORK", gotChecks)
+	}
+
+	config.SetNewClientNetwork(newNetworkCheckConfig(1, 33))
+	if _, err := NewLoginDetector(newDetectorTestProfile(), config); err == nil {
+		t.Errorf("NewLoginDetector() with a /33 IPv4 network error = nil, want error")
+	}
+}

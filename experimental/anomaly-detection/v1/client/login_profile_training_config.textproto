@@ -50,3 +50,22 @@ windows {
   signal: LOGIN_WINDOW_SIGNAL_SUCCESSFUL_LOGINS
   window { seconds: 3600 }
 }
+
+# Lengths picked by the window-length sweep (v2/experiments/scenario1_login/
+# results/window_lengths_*). Detection selects them by length in
+# v1/client/login_detection_config.textproto.
+
+# 1-minute failed logins across the database: with a Poisson threshold it caught
+# 93% of burst logins on its own at about 5 false fires a day, against 75% and
+# 32 false fires a day for the 15-minute window.
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_FAILED_LOGINS
+  window { seconds: 60 }
+}
+
+# 24-hour distinct users per address: caught 99.5% of password spray logins on
+# its own with no false fires, against 96.4% for 1 hour.
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_DISTINCT_USERS_PER_ADDRESS
+  window { seconds: 86400 }
+}
