@@ -1,0 +1,48 @@
+# Synthetic write-only anomaly alphabet for the parameter benchmark.
+# Used only for anomalous validation records; SQL is logged, never executed.
+# The independent generator pins DELETE probability through runner flags and
+# randomizes the remaining probability between INSERT and UPDATE in each row.
+markov_sampling {
+  nodes {
+    id: "insert_junk"
+    template {
+      normalized_query_template: "INSERT INTO orders (customer_id, status) VALUES (%v, %v)"
+      placeholder_values { int_placeholder { min: 1 max: 2000000000 } }
+      placeholder_values { string_placeholder { allowed_values: "pending" allowed_values: "cancelled" } }
+    }
+    completion_time { fixed { nanos: 1000000 } }
+    edges { destination_id: "insert_junk" weight: 0.2 }
+    edges { destination_id: "modify_stock" weight: 0.2 }
+    edges { destination_id: "delete_orders" weight: 0.6 }
+  }
+  nodes {
+    id: "modify_stock"
+    template {
+      normalized_query_template: "UPDATE products SET stock = %v WHERE category = %v"
+      placeholder_values { int_placeholder { min: 0 max: 100000 } }
+      placeholder_values { string_placeholder { allowed_values: "books" allowed_values: "electronics" allowed_values: "other" } }
+    }
+    completion_time { fixed { nanos: 1000000 } }
+    edges { destination_id: "insert_junk" weight: 0.2 }
+    edges { destination_id: "modify_stock" weight: 0.2 }
+    edges { destination_id: "delete_orders" weight: 0.6 }
+  }
+  nodes {
+    id: "delete_orders"
+    template {
+      normalized_query_template: "DELETE FROM orders WHERE customer_id = %v"
+      placeholder_values { int_placeholder { min: 1 max: 2000000000 } }
+    }
+    completion_time { fixed { nanos: 1000000 } }
+    edges { destination_id: "insert_junk" weight: 0.2 }
+    edges { destination_id: "modify_stock" weight: 0.2 }
+    edges { destination_id: "delete_orders" weight: 0.6 }
+  }
+  start {
+    distribution {
+      starts { node_id: "insert_junk" weight: 0.2 }
+      starts { node_id: "modify_stock" weight: 0.2 }
+      starts { node_id: "delete_orders" weight: 0.6 }
+    }
+  }
+}
