@@ -17,4 +17,12 @@ message AnomalyFinding {
 
   // Measure ML model's level of certainty in its prediction.
   double confidence_score = 7;
+
+  // Present for window-oriented models. False means no completed decision yet;
+  // legacy per-entry detectors leave this absent. Ranges count nonempty actions
+  // within the current request and use [start, end) positions.
+  optional bool window_complete = 8;
+  int64 window_start_action = 9;
+  int64 window_end_action = 10;
+  optional double window_score = 11; // Present only for a completed decision.
 }
