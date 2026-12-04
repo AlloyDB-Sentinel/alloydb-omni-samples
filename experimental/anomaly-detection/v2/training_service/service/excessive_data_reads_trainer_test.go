@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/GoogleCloudPlatform/alloydb-omni-samples/experimental/anomaly-detection/v2/common"
+	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	modelpb "github.com/GoogleCloudPlatform/alloydb-omni-samples/experimental/anomaly-detection/v2/common/proto"
@@ -31,6 +32,10 @@ func TestNewExcessiveDataReadsTrainer(t *testing.T) {
 		{"nan_multiplier", func(c *modelpb.ExcessiveDataReadsTrainingConfig) { c.SetLongWindowStdDevMultiplier(math.NaN()) }},
 		{"infinite_multiplier", func(c *modelpb.ExcessiveDataReadsTrainingConfig) { c.SetShortWindowStdDevMultiplier(math.Inf(1)) }},
 		{"missing_start", func(c *modelpb.ExcessiveDataReadsTrainingConfig) { c.SetTrainingStartTime(nil) }},
+		{"zero_window", func(c *modelpb.ExcessiveDataReadsTrainingConfig) { c.SetShortWindowDuration(durationpb.New(0)) }},
+		{"reversed_windows", func(c *modelpb.ExcessiveDataReadsTrainingConfig) {
+			c.SetLongWindowDuration(durationpb.New(time.Minute))
+		}},
 		{"short_interval", func(c *modelpb.ExcessiveDataReadsTrainingConfig) { c.SetTrainingEndTime(c.GetTrainingStartTime()) }},
 		{"partial_hour", func(c *modelpb.ExcessiveDataReadsTrainingConfig) {
 			c.SetTrainingStartTime(timestamppb.New(c.GetTrainingStartTime().AsTime().Add(time.Minute)))

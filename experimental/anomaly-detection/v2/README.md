@@ -1,7 +1,7 @@
 # Excessive Data Reads (Scenario 2)
 
-`excessive_data_reads` counts rows read over the last 15 minutes and 4 hours
-for each database/user. Each window has a baseline for each weekday and hour.
+`excessive_data_reads` tracks rolling row totals per database/user. The default
+windows are 15 minutes and 4 hours, with a baseline for each weekday and hour.
 A read is anomalous when either total exceeds its baseline.
 
 Training uses the largest rolling total observed in each hour. Hours with no
@@ -23,12 +23,17 @@ training_configs {
 }
 ```
 
+For experiments, set `short_window_duration` and `long_window_duration` in the
+training config, for example `short_window_duration { seconds: 300 }` for five
+minutes. Use positive whole milliseconds and keep the short window smaller
+than the long window. The model stores these settings for prediction.
+
 Training data must be clean and ordered by timestamp for each database/user.
 The training interval must cover at least a week, with both ends on UTC hour
 boundaries. The end time is exclusive. Reads at or after it are rejected.
-Up to four hours of earlier reads can warm the windows without contributing
-training peaks. The model stores all 168 hourly baselines for each known
-database/user. Reads from unknown database/user pairs are anomalous.
+Include reads from before the training start to warm the windows without
+contributing training peaks. The long window duration determines the warmup.
+The model stores all 168 hourly baselines for each known database/user. Reads from unknown database/user pairs are anomalous.
 
 Pass an ordered batch or binary log file and the saved model location to
 `PredictionService.Predict`. Each request starts with empty windows. Separate

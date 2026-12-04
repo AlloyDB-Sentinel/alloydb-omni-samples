@@ -28,7 +28,17 @@ func NewExcessiveDataReadsModel(pb *modelpb.Model) (*ExcessiveDataReadsModel, er
 	if !pb.HasExcessiveDataReads() || len(pb.GetExcessiveDataReads().GetModelData().GetEntries()) == 0 {
 		return nil, fmt.Errorf("excessive data reads model requires trained baselines")
 	}
-	m := &ExcessiveDataReadsModel{baselines: make(map[common.ExcessiveDataReadsKey]readWindowBaselines)}
+	shortDuration, longDuration, err := common.ExcessiveDataReadsWindowSizes(pb.GetExcessiveDataReads().GetConfig())
+	if err != nil {
+		return nil, err
+	}
+	shortWindow, _ := common.NewSlidingRowWindow(shortDuration)
+	longWindow, _ := common.NewSlidingRowWindow(longDuration)
+	m := &ExcessiveDataReadsModel{
+		baselines:   make(map[common.ExcessiveDataReadsKey]readWindowBaselines),
+		shortWindow: shortWindow,
+		longWindow:  longWindow,
+	}
 	counts := make(map[[2]string]int)
 	for _, entry := range pb.GetExcessiveDataReads().GetModelData().GetEntries() {
 		key := common.ExcessiveDataReadsKey{
@@ -55,7 +65,6 @@ func NewExcessiveDataReadsModel(pb *modelpb.Model) (*ExcessiveDataReadsModel, er
 			return nil, fmt.Errorf("excessive data reads model needs 168 hourly baselines for %v, got %d", key, count)
 		}
 	}
-	m.ResetLiveCounts()
 	return m, nil
 }
 
@@ -139,7 +148,7 @@ func (m *ExcessiveDataReadsModel) Err() error {
 
 // ResetLiveCounts clears both windows and the input error.
 func (m *ExcessiveDataReadsModel) ResetLiveCounts() {
-	m.shortWindow, _ = common.NewSlidingRowWindow(common.ExcessiveDataReadsShortWindow)
-	m.longWindow, _ = common.NewSlidingRowWindow(common.ExcessiveDataReadsLongWindow)
+	m.shortWindow.Reset()
+	m.longWindow.Reset()
 	m.err = nil
 }

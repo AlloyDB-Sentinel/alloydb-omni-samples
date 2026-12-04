@@ -39,6 +39,11 @@ func NewSlidingRowWindow(duration time.Duration) (*SlidingRowWindow, error) {
 	}, nil
 }
 
+// Reset discards the accumulated reads and keeps the configured duration.
+func (w *SlidingRowWindow) Reset() {
+	w.windows = make(map[rowWindowKey]*userRowWindow)
+}
+
 // Add returns the row total in (timestamp - duration, timestamp], including this read.
 // Events must arrive in timestamp order per database/user; equal timestamps are allowed.
 // Totals include partial windows at startup. Add does not support concurrent calls.

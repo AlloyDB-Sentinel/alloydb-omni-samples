@@ -21,6 +21,7 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/prototext"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/durationpb"
 
 	auditpb "github.com/GoogleCloudPlatform/alloydb-omni-samples/experimental/anomaly-detection/v2/common/proto"
 	findingpb "github.com/GoogleCloudPlatform/alloydb-omni-samples/experimental/anomaly-detection/v2/common/proto"
@@ -199,7 +200,13 @@ func matchesModelFilter(filter *predictionpb.ModelFilter, entry *predictionpb.Mo
 		}
 	case predictionpb.ModelFilter_ExcessiveDataReads_case:
 		cfg, filter := entry.GetExcessiveDataReadsConfig(), filter.GetExcessiveDataReads()
-		return cfg != nil &&
+		if cfg == nil {
+			return false
+		}
+		short, long, err := common.ExcessiveDataReadsWindowSizes(cfg)
+		return err == nil &&
+			(filter.GetShortWindowDuration() == nil || proto.Equal(filter.GetShortWindowDuration(), durationpb.New(short))) &&
+			(filter.GetLongWindowDuration() == nil || proto.Equal(filter.GetLongWindowDuration(), durationpb.New(long))) &&
 			(filter.GetShortWindowStdDevMultiplier() == 0 || filter.GetShortWindowStdDevMultiplier() == cfg.GetShortWindowStdDevMultiplier()) &&
 			(filter.GetLongWindowStdDevMultiplier() == 0 || filter.GetLongWindowStdDevMultiplier() == cfg.GetLongWindowStdDevMultiplier()) &&
 			(filter.GetTrainingStartTime() == nil || proto.Equal(filter.GetTrainingStartTime(), cfg.GetTrainingStartTime())) &&

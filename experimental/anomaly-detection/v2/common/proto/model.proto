@@ -80,7 +80,7 @@ message VolumetricSpikeScenario {
   VolumetricSpikeTrainingConfig config = 2;
 }
 
-// Scenario-2: Excessive Data Reads. Uses 15-minute and 4-hour rolling totals with OR.
+// Scenario-2: Excessive Data Reads. Either rolling window can flag a read.
 message ExcessiveDataReadsBaselineEntry {
   string db_name = 1;
   string db_user = 2;
@@ -101,6 +101,9 @@ message ExcessiveDataReadsTrainingConfig {
   // Whole UTC hours in [start, end). Earlier input warms the rolling windows.
   google.protobuf.Timestamp training_start_time = 3;
   google.protobuf.Timestamp training_end_time = 4;
+  // Omit to use 15 minutes and 4 hours, respectively.
+  google.protobuf.Duration short_window_duration = 5;
+  google.protobuf.Duration long_window_duration = 6;
 }
 
 message ExcessiveDataReadsScenario {

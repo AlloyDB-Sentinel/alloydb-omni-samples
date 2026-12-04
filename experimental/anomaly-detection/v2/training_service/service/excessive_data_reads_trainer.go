@@ -30,7 +30,7 @@ type ExcessiveDataReadsTrainer struct {
 	err         error
 }
 
-// NewExcessiveDataReadsTrainer validates the training interval and threshold multipliers.
+// NewExcessiveDataReadsTrainer validates the training configuration.
 func NewExcessiveDataReadsTrainer(config *modelpb.ExcessiveDataReadsTrainingConfig) (*ExcessiveDataReadsTrainer, error) {
 	for _, c := range []float64{config.GetShortWindowStdDevMultiplier(), config.GetLongWindowStdDevMultiplier()} {
 		if c <= 0 || math.IsNaN(c) || math.IsInf(c, 0) {
@@ -47,8 +47,12 @@ func NewExcessiveDataReadsTrainer(config *modelpb.ExcessiveDataReadsTrainingConf
 		startMs%hourMs != 0 || endMs%hourMs != 0 || endMs-startMs < 7*24*hourMs {
 		return nil, fmt.Errorf("%w: training interval must span at least a week and align to UTC hours", ErrInvalidArgument)
 	}
-	short, _ := common.NewSlidingRowWindow(common.ExcessiveDataReadsShortWindow)
-	long, _ := common.NewSlidingRowWindow(common.ExcessiveDataReadsLongWindow)
+	shortDuration, longDuration, err := common.ExcessiveDataReadsWindowSizes(config)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrInvalidArgument, err)
+	}
+	short, _ := common.NewSlidingRowWindow(shortDuration)
+	long, _ := common.NewSlidingRowWindow(longDuration)
 	return &ExcessiveDataReadsTrainer{
 		config:      proto.Clone(config).(*modelpb.ExcessiveDataReadsTrainingConfig),
 		shortWindow: short,
