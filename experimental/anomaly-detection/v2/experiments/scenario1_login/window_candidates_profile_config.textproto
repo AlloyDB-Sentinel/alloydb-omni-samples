@@ -1,0 +1,139 @@
+# proto-file: experimental/anomaly-detection/v2/common/proto/model.proto
+# proto-message: LoginProfileTrainingConfig
+#
+# Profile settings for the window-length experiment. Same as
+# v1/client/login_profile_training_config.textproto, plus extra lengths for every
+# signal a window check reads, so one profile holds all candidates. The default
+# windows stay first, so each check's default window is unchanged; a sweep like
+# --sweep=failed_login_burst.window=5m,1h picks another one.
+# Settings for building the database login profile from train.binproto.
+# Logins matching these rules are skipped entirely, so they do not count as
+# seen addresses or users and do not affect the hourly averages.
+
+# AlloyDB's own health agent connects every minute and would swamp the hourly
+# login averages.
+ignored_db_users: "alloydbadmin"
+
+# Local connections from the database host itself.
+ignored_client_cidrs: "127.0.0.0/8"
+ignored_client_cidrs: "::1/128"
+
+# Sliding windows. Each counts one kind of event over a trailing time span, in
+# training and later in detection. Change a window length here to try a
+# different one; list the same signal twice to compare two lengths in one run.
+
+# Failed logins across the whole database: catches burst password guessing.
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_FAILED_LOGINS
+  window { seconds: 900 }
+}
+
+# Failed logins from one address: catches one source guessing passwords.
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_FAILED_LOGINS_PER_ADDRESS
+  window { seconds: 900 }
+}
+
+# Distinct usernames tried from one address: catches password spraying.
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_DISTINCT_USERS_PER_ADDRESS
+  window { seconds: 3600 }
+}
+
+# All connections and dropped connections from one address: catch scanners.
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_CONNECTIONS_PER_ADDRESS
+  window { seconds: 3600 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_DROPPED_CONNECTIONS_PER_ADDRESS
+  window { seconds: 3600 }
+}
+
+# Successful logins across the whole database: catches a sudden login spike.
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_SUCCESSFUL_LOGINS
+  window { seconds: 3600 }
+}
+
+# Candidate lengths for the window-length sweep.
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_FAILED_LOGINS
+  window { seconds: 60 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_FAILED_LOGINS
+  window { seconds: 300 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_FAILED_LOGINS
+  window { seconds: 3600 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_FAILED_LOGINS
+  window { seconds: 14400 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_FAILED_LOGINS
+  window { seconds: 86400 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_FAILED_LOGINS_PER_ADDRESS
+  window { seconds: 60 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_FAILED_LOGINS_PER_ADDRESS
+  window { seconds: 300 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_FAILED_LOGINS_PER_ADDRESS
+  window { seconds: 3600 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_FAILED_LOGINS_PER_ADDRESS
+  window { seconds: 14400 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_FAILED_LOGINS_PER_ADDRESS
+  window { seconds: 86400 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_DISTINCT_USERS_PER_ADDRESS
+  window { seconds: 60 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_DISTINCT_USERS_PER_ADDRESS
+  window { seconds: 300 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_DISTINCT_USERS_PER_ADDRESS
+  window { seconds: 900 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_DISTINCT_USERS_PER_ADDRESS
+  window { seconds: 14400 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_DISTINCT_USERS_PER_ADDRESS
+  window { seconds: 86400 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_DROPPED_CONNECTIONS_PER_ADDRESS
+  window { seconds: 60 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_DROPPED_CONNECTIONS_PER_ADDRESS
+  window { seconds: 300 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_DROPPED_CONNECTIONS_PER_ADDRESS
+  window { seconds: 900 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_DROPPED_CONNECTIONS_PER_ADDRESS
+  window { seconds: 14400 }
+}
+windows {
+  signal: LOGIN_WINDOW_SIGNAL_DROPPED_CONNECTIONS_PER_ADDRESS
+  window { seconds: 86400 }
+}

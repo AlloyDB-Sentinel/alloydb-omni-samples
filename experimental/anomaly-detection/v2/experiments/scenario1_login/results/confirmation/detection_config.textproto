@@ -1,0 +1,73 @@
+# proto-file: experimental/anomaly-detection/v2/common/proto/model.proto
+# proto-message: LoginDetectionConfig
+#
+# Settings for scoring connection events against a login profile. Each check
+# that fires adds its weight to the event's score, and an event whose score
+# reaches alert_line is flagged. These are starting values; tune them on the
+# validation weeks only.
+
+alert_line: 3
+
+# The client address never logged in successfully during training. Weak alone,
+# since a known user on a new laptop also looks like this.
+new_client_address {
+  enabled: true
+  weight: 2
+}
+
+# The username never logged in successfully during training.
+new_db_user {
+  enabled: true
+  weight: 3
+}
+
+# The event's UTC hour had under 1% of training logins. Weight 3 lets it flag a
+# login alone: the check-weight sweep (results/check_weights) raised the type
+# average from 74.9% to 91.6% for about 2.4 more false alarms a day.
+odd_hour {
+  enabled: true
+  weight: 3
+  max_hour_share: 0.01
+}
+
+# Window thresholds are max(min_count, training mean + std_dev_multiplier *
+# training std_dev). Each window check reads the first profile window with its
+# signal; set `window { seconds: N }` to pick a specific length.
+
+# Failed logins across the whole database in the last minute: burst password
+# guessing. Uses the Poisson threshold (chance under normal traffic below 1 in a
+# million); the window-length sweep found it fires on far fewer normal logins
+# than mean + k * std at this length.
+failed_login_burst {
+  enabled: true
+  weight: 2
+  window { seconds: 60 }
+  min_count: 1
+  max_poisson_tail_probability: 1e-6
+}
+
+# Failed logins from one address: one source guessing passwords.
+failed_logins_per_address {
+  enabled: true
+  weight: 2
+  std_dev_multiplier: 4
+  min_count: 5
+}
+
+# Different usernames tried from one address in the last 24 hours: password
+# spraying.
+distinct_users_per_address {
+  enabled: true
+  weight: 3
+  std_dev_multiplier: 4
+  min_count: 3
+  window { seconds: 86400 }
+}
+
+# Connections from a never-seen address that close before logging in. Normal
+# traffic has none, so only min_count applies.
+scanner {
+  enabled: true
+  weight: 3
+  min_count: 1
+}

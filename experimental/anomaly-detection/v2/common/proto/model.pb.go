@@ -24,6 +24,141 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// What a sliding window counts, and which connection events it counts.
+type LoginWindowSignal int32
+
+const (
+	LoginWindowSignal_LOGIN_WINDOW_SIGNAL_UNSPECIFIED LoginWindowSignal = 0
+	// Failed logins across the whole database.
+	LoginWindowSignal_LOGIN_WINDOW_SIGNAL_FAILED_LOGINS LoginWindowSignal = 1
+	// Failed logins from one client address.
+	LoginWindowSignal_LOGIN_WINDOW_SIGNAL_FAILED_LOGINS_PER_ADDRESS LoginWindowSignal = 2
+	// Distinct usernames tried from one client address, failed or not.
+	LoginWindowSignal_LOGIN_WINDOW_SIGNAL_DISTINCT_USERS_PER_ADDRESS LoginWindowSignal = 3
+	// All connections from one client address, whatever the outcome.
+	LoginWindowSignal_LOGIN_WINDOW_SIGNAL_CONNECTIONS_PER_ADDRESS LoginWindowSignal = 4
+	// Connections from one client address that closed before authenticating.
+	LoginWindowSignal_LOGIN_WINDOW_SIGNAL_DROPPED_CONNECTIONS_PER_ADDRESS LoginWindowSignal = 5
+	// Successful logins across the whole database.
+	LoginWindowSignal_LOGIN_WINDOW_SIGNAL_SUCCESSFUL_LOGINS LoginWindowSignal = 6
+)
+
+// Enum value maps for LoginWindowSignal.
+var (
+	LoginWindowSignal_name = map[int32]string{
+		0: "LOGIN_WINDOW_SIGNAL_UNSPECIFIED",
+		1: "LOGIN_WINDOW_SIGNAL_FAILED_LOGINS",
+		2: "LOGIN_WINDOW_SIGNAL_FAILED_LOGINS_PER_ADDRESS",
+		3: "LOGIN_WINDOW_SIGNAL_DISTINCT_USERS_PER_ADDRESS",
+		4: "LOGIN_WINDOW_SIGNAL_CONNECTIONS_PER_ADDRESS",
+		5: "LOGIN_WINDOW_SIGNAL_DROPPED_CONNECTIONS_PER_ADDRESS",
+		6: "LOGIN_WINDOW_SIGNAL_SUCCESSFUL_LOGINS",
+	}
+	LoginWindowSignal_value = map[string]int32{
+		"LOGIN_WINDOW_SIGNAL_UNSPECIFIED":                     0,
+		"LOGIN_WINDOW_SIGNAL_FAILED_LOGINS":                   1,
+		"LOGIN_WINDOW_SIGNAL_FAILED_LOGINS_PER_ADDRESS":       2,
+		"LOGIN_WINDOW_SIGNAL_DISTINCT_USERS_PER_ADDRESS":      3,
+		"LOGIN_WINDOW_SIGNAL_CONNECTIONS_PER_ADDRESS":         4,
+		"LOGIN_WINDOW_SIGNAL_DROPPED_CONNECTIONS_PER_ADDRESS": 5,
+		"LOGIN_WINDOW_SIGNAL_SUCCESSFUL_LOGINS":               6,
+	}
+)
+
+func (x LoginWindowSignal) Enum() *LoginWindowSignal {
+	p := new(LoginWindowSignal)
+	*p = x
+	return p
+}
+
+func (x LoginWindowSignal) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (LoginWindowSignal) Descriptor() protoreflect.EnumDescriptor {
+	return file_v2_common_proto_model_proto_enumTypes[0].Descriptor()
+}
+
+func (LoginWindowSignal) Type() protoreflect.EnumType {
+	return &file_v2_common_proto_model_proto_enumTypes[0]
+}
+
+func (x LoginWindowSignal) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// The checks run on each connection event during detection.
+type LoginCheck int32
+
+const (
+	LoginCheck_LOGIN_CHECK_UNSPECIFIED LoginCheck = 0
+	// The client address never logged in successfully during training.
+	LoginCheck_LOGIN_CHECK_NEW_CLIENT_ADDRESS LoginCheck = 1
+	// The username never logged in successfully during training.
+	LoginCheck_LOGIN_CHECK_NEW_DB_USER LoginCheck = 2
+	// The event falls in an hour of day with very few training logins.
+	LoginCheck_LOGIN_CHECK_ODD_HOUR LoginCheck = 3
+	// Failed logins across the whole database are far above normal.
+	LoginCheck_LOGIN_CHECK_FAILED_LOGIN_BURST LoginCheck = 4
+	// Failed logins from this client address are far above normal.
+	LoginCheck_LOGIN_CHECK_FAILED_LOGINS_PER_ADDRESS LoginCheck = 5
+	// This client address tried far more usernames than normal.
+	LoginCheck_LOGIN_CHECK_DISTINCT_USERS_PER_ADDRESS LoginCheck = 6
+	// A connection from a never-seen address closed before authenticating.
+	LoginCheck_LOGIN_CHECK_SCANNER LoginCheck = 7
+	// The client address is on a network (e.g. 10.20.0.0/16) that no successful
+	// training login came from.
+	LoginCheck_LOGIN_CHECK_NEW_CLIENT_NETWORK LoginCheck = 8
+)
+
+// Enum value maps for LoginCheck.
+var (
+	LoginCheck_name = map[int32]string{
+		0: "LOGIN_CHECK_UNSPECIFIED",
+		1: "LOGIN_CHECK_NEW_CLIENT_ADDRESS",
+		2: "LOGIN_CHECK_NEW_DB_USER",
+		3: "LOGIN_CHECK_ODD_HOUR",
+		4: "LOGIN_CHECK_FAILED_LOGIN_BURST",
+		5: "LOGIN_CHECK_FAILED_LOGINS_PER_ADDRESS",
+		6: "LOGIN_CHECK_DISTINCT_USERS_PER_ADDRESS",
+		7: "LOGIN_CHECK_SCANNER",
+		8: "LOGIN_CHECK_NEW_CLIENT_NETWORK",
+	}
+	LoginCheck_value = map[string]int32{
+		"LOGIN_CHECK_UNSPECIFIED":                0,
+		"LOGIN_CHECK_NEW_CLIENT_ADDRESS":         1,
+		"LOGIN_CHECK_NEW_DB_USER":                2,
+		"LOGIN_CHECK_ODD_HOUR":                   3,
+		"LOGIN_CHECK_FAILED_LOGIN_BURST":         4,
+		"LOGIN_CHECK_FAILED_LOGINS_PER_ADDRESS":  5,
+		"LOGIN_CHECK_DISTINCT_USERS_PER_ADDRESS": 6,
+		"LOGIN_CHECK_SCANNER":                    7,
+		"LOGIN_CHECK_NEW_CLIENT_NETWORK":         8,
+	}
+)
+
+func (x LoginCheck) Enum() *LoginCheck {
+	p := new(LoginCheck)
+	*p = x
+	return p
+}
+
+func (x LoginCheck) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (LoginCheck) Descriptor() protoreflect.EnumDescriptor {
+	return file_v2_common_proto_model_proto_enumTypes[1].Descriptor()
+}
+
+func (LoginCheck) Type() protoreflect.EnumType {
+	return &file_v2_common_proto_model_proto_enumTypes[1]
+}
+
+func (x LoginCheck) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
 // Scenario-1: Deviation from Regular Traffic Pattern
 type TrafficDeviationModel struct {
 	state protoimpl.MessageState `protogen:"hybrid.v1"`
@@ -1251,6 +1386,1663 @@ func (b0 TemporalDeviationScenario_builder) Build() *TemporalDeviationScenario {
 	return m0
 }
 
+// Scenario-4: Suspicious Logins. One profile for the whole database, built
+// from ConnectionEvent records in the training range.
+type SeenClientAddress struct {
+	state                protoimpl.MessageState `protogen:"hybrid.v1"`
+	ClientAddress        string                 `protobuf:"bytes,1,opt,name=client_address,json=clientAddress,proto3" json:"client_address,omitempty"`
+	SuccessfulLoginCount int64                  `protobuf:"varint,2,opt,name=successful_login_count,json=successfulLoginCount,proto3" json:"successful_login_count,omitempty"`
+	FirstSeen            *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=first_seen,json=firstSeen,proto3" json:"first_seen,omitempty"`
+	LastSeen             *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=last_seen,json=lastSeen,proto3" json:"last_seen,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *SeenClientAddress) Reset() {
+	*x = SeenClientAddress{}
+	mi := &file_v2_common_proto_model_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SeenClientAddress) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SeenClientAddress) ProtoMessage() {}
+
+func (x *SeenClientAddress) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_model_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SeenClientAddress) GetClientAddress() string {
+	if x != nil {
+		return x.ClientAddress
+	}
+	return ""
+}
+
+func (x *SeenClientAddress) GetSuccessfulLoginCount() int64 {
+	if x != nil {
+		return x.SuccessfulLoginCount
+	}
+	return 0
+}
+
+func (x *SeenClientAddress) GetFirstSeen() *timestamppb.Timestamp {
+	if x != nil {
+		return x.FirstSeen
+	}
+	return nil
+}
+
+func (x *SeenClientAddress) GetLastSeen() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LastSeen
+	}
+	return nil
+}
+
+func (x *SeenClientAddress) SetClientAddress(v string) {
+	x.ClientAddress = v
+}
+
+func (x *SeenClientAddress) SetSuccessfulLoginCount(v int64) {
+	x.SuccessfulLoginCount = v
+}
+
+func (x *SeenClientAddress) SetFirstSeen(v *timestamppb.Timestamp) {
+	x.FirstSeen = v
+}
+
+func (x *SeenClientAddress) SetLastSeen(v *timestamppb.Timestamp) {
+	x.LastSeen = v
+}
+
+func (x *SeenClientAddress) HasFirstSeen() bool {
+	if x == nil {
+		return false
+	}
+	return x.FirstSeen != nil
+}
+
+func (x *SeenClientAddress) HasLastSeen() bool {
+	if x == nil {
+		return false
+	}
+	return x.LastSeen != nil
+}
+
+func (x *SeenClientAddress) ClearFirstSeen() {
+	x.FirstSeen = nil
+}
+
+func (x *SeenClientAddress) ClearLastSeen() {
+	x.LastSeen = nil
+}
+
+type SeenClientAddress_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ClientAddress        string
+	SuccessfulLoginCount int64
+	FirstSeen            *timestamppb.Timestamp
+	LastSeen             *timestamppb.Timestamp
+}
+
+func (b0 SeenClientAddress_builder) Build() *SeenClientAddress {
+	m0 := &SeenClientAddress{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.ClientAddress = b.ClientAddress
+	x.SuccessfulLoginCount = b.SuccessfulLoginCount
+	x.FirstSeen = b.FirstSeen
+	x.LastSeen = b.LastSeen
+	return m0
+}
+
+type SeenDbUser struct {
+	state                protoimpl.MessageState `protogen:"hybrid.v1"`
+	DbUser               string                 `protobuf:"bytes,1,opt,name=db_user,json=dbUser,proto3" json:"db_user,omitempty"`
+	SuccessfulLoginCount int64                  `protobuf:"varint,2,opt,name=successful_login_count,json=successfulLoginCount,proto3" json:"successful_login_count,omitempty"`
+	FirstSeen            *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=first_seen,json=firstSeen,proto3" json:"first_seen,omitempty"`
+	LastSeen             *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=last_seen,json=lastSeen,proto3" json:"last_seen,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *SeenDbUser) Reset() {
+	*x = SeenDbUser{}
+	mi := &file_v2_common_proto_model_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SeenDbUser) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SeenDbUser) ProtoMessage() {}
+
+func (x *SeenDbUser) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_model_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SeenDbUser) GetDbUser() string {
+	if x != nil {
+		return x.DbUser
+	}
+	return ""
+}
+
+func (x *SeenDbUser) GetSuccessfulLoginCount() int64 {
+	if x != nil {
+		return x.SuccessfulLoginCount
+	}
+	return 0
+}
+
+func (x *SeenDbUser) GetFirstSeen() *timestamppb.Timestamp {
+	if x != nil {
+		return x.FirstSeen
+	}
+	return nil
+}
+
+func (x *SeenDbUser) GetLastSeen() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LastSeen
+	}
+	return nil
+}
+
+func (x *SeenDbUser) SetDbUser(v string) {
+	x.DbUser = v
+}
+
+func (x *SeenDbUser) SetSuccessfulLoginCount(v int64) {
+	x.SuccessfulLoginCount = v
+}
+
+func (x *SeenDbUser) SetFirstSeen(v *timestamppb.Timestamp) {
+	x.FirstSeen = v
+}
+
+func (x *SeenDbUser) SetLastSeen(v *timestamppb.Timestamp) {
+	x.LastSeen = v
+}
+
+func (x *SeenDbUser) HasFirstSeen() bool {
+	if x == nil {
+		return false
+	}
+	return x.FirstSeen != nil
+}
+
+func (x *SeenDbUser) HasLastSeen() bool {
+	if x == nil {
+		return false
+	}
+	return x.LastSeen != nil
+}
+
+func (x *SeenDbUser) ClearFirstSeen() {
+	x.FirstSeen = nil
+}
+
+func (x *SeenDbUser) ClearLastSeen() {
+	x.LastSeen = nil
+}
+
+type SeenDbUser_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	DbUser               string
+	SuccessfulLoginCount int64
+	FirstSeen            *timestamppb.Timestamp
+	LastSeen             *timestamppb.Timestamp
+}
+
+func (b0 SeenDbUser_builder) Build() *SeenDbUser {
+	m0 := &SeenDbUser{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.DbUser = b.DbUser
+	x.SuccessfulLoginCount = b.SuccessfulLoginCount
+	x.FirstSeen = b.FirstSeen
+	x.LastSeen = b.LastSeen
+	return m0
+}
+
+// Average and spread of a count per one-hour bucket, including empty hours.
+type HourlyCountStats struct {
+	state         protoimpl.MessageState `protogen:"hybrid.v1"`
+	Mean          float64                `protobuf:"fixed64,1,opt,name=mean,proto3" json:"mean,omitempty"`
+	StdDev        float64                `protobuf:"fixed64,2,opt,name=std_dev,json=stdDev,proto3" json:"std_dev,omitempty"`
+	Max           int64                  `protobuf:"varint,3,opt,name=max,proto3" json:"max,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HourlyCountStats) Reset() {
+	*x = HourlyCountStats{}
+	mi := &file_v2_common_proto_model_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HourlyCountStats) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HourlyCountStats) ProtoMessage() {}
+
+func (x *HourlyCountStats) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_model_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *HourlyCountStats) GetMean() float64 {
+	if x != nil {
+		return x.Mean
+	}
+	return 0
+}
+
+func (x *HourlyCountStats) GetStdDev() float64 {
+	if x != nil {
+		return x.StdDev
+	}
+	return 0
+}
+
+func (x *HourlyCountStats) GetMax() int64 {
+	if x != nil {
+		return x.Max
+	}
+	return 0
+}
+
+func (x *HourlyCountStats) SetMean(v float64) {
+	x.Mean = v
+}
+
+func (x *HourlyCountStats) SetStdDev(v float64) {
+	x.StdDev = v
+}
+
+func (x *HourlyCountStats) SetMax(v int64) {
+	x.Max = v
+}
+
+type HourlyCountStats_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Mean   float64
+	StdDev float64
+	Max    int64
+}
+
+func (b0 HourlyCountStats_builder) Build() *HourlyCountStats {
+	m0 := &HourlyCountStats{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Mean = b.Mean
+	x.StdDev = b.StdDev
+	x.Max = b.Max
+	return m0
+}
+
+type LoginProfileModel struct {
+	state protoimpl.MessageState `protogen:"hybrid.v1"`
+	// Only successful logins add to the seen lists, so attackers that never got
+	// in during training are not learned as normal. Sorted by address and user.
+	SeenClientAddresses []*SeenClientAddress `protobuf:"bytes,1,rep,name=seen_client_addresses,json=seenClientAddresses,proto3" json:"seen_client_addresses,omitempty"`
+	SeenDbUsers         []*SeenDbUser        `protobuf:"bytes,2,rep,name=seen_db_users,json=seenDbUsers,proto3" json:"seen_db_users,omitempty"`
+	// Successful logins per UTC hour of day. Always 24 entries, index 0 is
+	// 00:00 to 00:59.
+	SuccessfulLoginsByHourOfDay []int64           `protobuf:"varint,3,rep,packed,name=successful_logins_by_hour_of_day,json=successfulLoginsByHourOfDay,proto3" json:"successful_logins_by_hour_of_day,omitempty"`
+	SuccessfulLoginsPerHour     *HourlyCountStats `protobuf:"bytes,4,opt,name=successful_logins_per_hour,json=successfulLoginsPerHour,proto3" json:"successful_logins_per_hour,omitempty"`
+	FailedLoginsPerHour         *HourlyCountStats `protobuf:"bytes,5,opt,name=failed_logins_per_hour,json=failedLoginsPerHour,proto3" json:"failed_logins_per_hour,omitempty"`
+	// Connections that closed before authenticating, e.g. port scanners.
+	DroppedConnectionsPerHour *HourlyCountStats `protobuf:"bytes,6,opt,name=dropped_connections_per_hour,json=droppedConnectionsPerHour,proto3" json:"dropped_connections_per_hour,omitempty"`
+	// Most distinct users that tried to log in from one address within one
+	// hour, counting failed attempts.
+	MaxDistinctUsersPerAddressPerHour int64 `protobuf:"varint,7,opt,name=max_distinct_users_per_address_per_hour,json=maxDistinctUsersPerAddressPerHour,proto3" json:"max_distinct_users_per_address_per_hour,omitempty"`
+	// Number of one-hour buckets the hourly stats were computed over.
+	TrainingHours int64 `protobuf:"varint,8,opt,name=training_hours,json=trainingHours,proto3" json:"training_hours,omitempty"`
+	// One entry per window in LoginProfileTrainingConfig.windows, same order.
+	WindowStats   []*LoginWindowStats `protobuf:"bytes,9,rep,name=window_stats,json=windowStats,proto3" json:"window_stats,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginProfileModel) Reset() {
+	*x = LoginProfileModel{}
+	mi := &file_v2_common_proto_model_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginProfileModel) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginProfileModel) ProtoMessage() {}
+
+func (x *LoginProfileModel) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_model_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *LoginProfileModel) GetSeenClientAddresses() []*SeenClientAddress {
+	if x != nil {
+		return x.SeenClientAddresses
+	}
+	return nil
+}
+
+func (x *LoginProfileModel) GetSeenDbUsers() []*SeenDbUser {
+	if x != nil {
+		return x.SeenDbUsers
+	}
+	return nil
+}
+
+func (x *LoginProfileModel) GetSuccessfulLoginsByHourOfDay() []int64 {
+	if x != nil {
+		return x.SuccessfulLoginsByHourOfDay
+	}
+	return nil
+}
+
+func (x *LoginProfileModel) GetSuccessfulLoginsPerHour() *HourlyCountStats {
+	if x != nil {
+		return x.SuccessfulLoginsPerHour
+	}
+	return nil
+}
+
+func (x *LoginProfileModel) GetFailedLoginsPerHour() *HourlyCountStats {
+	if x != nil {
+		return x.FailedLoginsPerHour
+	}
+	return nil
+}
+
+func (x *LoginProfileModel) GetDroppedConnectionsPerHour() *HourlyCountStats {
+	if x != nil {
+		return x.DroppedConnectionsPerHour
+	}
+	return nil
+}
+
+func (x *LoginProfileModel) GetMaxDistinctUsersPerAddressPerHour() int64 {
+	if x != nil {
+		return x.MaxDistinctUsersPerAddressPerHour
+	}
+	return 0
+}
+
+func (x *LoginProfileModel) GetTrainingHours() int64 {
+	if x != nil {
+		return x.TrainingHours
+	}
+	return 0
+}
+
+func (x *LoginProfileModel) GetWindowStats() []*LoginWindowStats {
+	if x != nil {
+		return x.WindowStats
+	}
+	return nil
+}
+
+func (x *LoginProfileModel) SetSeenClientAddresses(v []*SeenClientAddress) {
+	x.SeenClientAddresses = v
+}
+
+func (x *LoginProfileModel) SetSeenDbUsers(v []*SeenDbUser) {
+	x.SeenDbUsers = v
+}
+
+func (x *LoginProfileModel) SetSuccessfulLoginsByHourOfDay(v []int64) {
+	x.SuccessfulLoginsByHourOfDay = v
+}
+
+func (x *LoginProfileModel) SetSuccessfulLoginsPerHour(v *HourlyCountStats) {
+	x.SuccessfulLoginsPerHour = v
+}
+
+func (x *LoginProfileModel) SetFailedLoginsPerHour(v *HourlyCountStats) {
+	x.FailedLoginsPerHour = v
+}
+
+func (x *LoginProfileModel) SetDroppedConnectionsPerHour(v *HourlyCountStats) {
+	x.DroppedConnectionsPerHour = v
+}
+
+func (x *LoginProfileModel) SetMaxDistinctUsersPerAddressPerHour(v int64) {
+	x.MaxDistinctUsersPerAddressPerHour = v
+}
+
+func (x *LoginProfileModel) SetTrainingHours(v int64) {
+	x.TrainingHours = v
+}
+
+func (x *LoginProfileModel) SetWindowStats(v []*LoginWindowStats) {
+	x.WindowStats = v
+}
+
+func (x *LoginProfileModel) HasSuccessfulLoginsPerHour() bool {
+	if x == nil {
+		return false
+	}
+	return x.SuccessfulLoginsPerHour != nil
+}
+
+func (x *LoginProfileModel) HasFailedLoginsPerHour() bool {
+	if x == nil {
+		return false
+	}
+	return x.FailedLoginsPerHour != nil
+}
+
+func (x *LoginProfileModel) HasDroppedConnectionsPerHour() bool {
+	if x == nil {
+		return false
+	}
+	return x.DroppedConnectionsPerHour != nil
+}
+
+func (x *LoginProfileModel) ClearSuccessfulLoginsPerHour() {
+	x.SuccessfulLoginsPerHour = nil
+}
+
+func (x *LoginProfileModel) ClearFailedLoginsPerHour() {
+	x.FailedLoginsPerHour = nil
+}
+
+func (x *LoginProfileModel) ClearDroppedConnectionsPerHour() {
+	x.DroppedConnectionsPerHour = nil
+}
+
+type LoginProfileModel_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Only successful logins add to the seen lists, so attackers that never got
+	// in during training are not learned as normal. Sorted by address and user.
+	SeenClientAddresses []*SeenClientAddress
+	SeenDbUsers         []*SeenDbUser
+	// Successful logins per UTC hour of day. Always 24 entries, index 0 is
+	// 00:00 to 00:59.
+	SuccessfulLoginsByHourOfDay []int64
+	SuccessfulLoginsPerHour     *HourlyCountStats
+	FailedLoginsPerHour         *HourlyCountStats
+	// Connections that closed before authenticating, e.g. port scanners.
+	DroppedConnectionsPerHour *HourlyCountStats
+	// Most distinct users that tried to log in from one address within one
+	// hour, counting failed attempts.
+	MaxDistinctUsersPerAddressPerHour int64
+	// Number of one-hour buckets the hourly stats were computed over.
+	TrainingHours int64
+	// One entry per window in LoginProfileTrainingConfig.windows, same order.
+	WindowStats []*LoginWindowStats
+}
+
+func (b0 LoginProfileModel_builder) Build() *LoginProfileModel {
+	m0 := &LoginProfileModel{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.SeenClientAddresses = b.SeenClientAddresses
+	x.SeenDbUsers = b.SeenDbUsers
+	x.SuccessfulLoginsByHourOfDay = b.SuccessfulLoginsByHourOfDay
+	x.SuccessfulLoginsPerHour = b.SuccessfulLoginsPerHour
+	x.FailedLoginsPerHour = b.FailedLoginsPerHour
+	x.DroppedConnectionsPerHour = b.DroppedConnectionsPerHour
+	x.MaxDistinctUsersPerAddressPerHour = b.MaxDistinctUsersPerAddressPerHour
+	x.TrainingHours = b.TrainingHours
+	x.WindowStats = b.WindowStats
+	return m0
+}
+
+type LoginProfileTrainingConfig struct {
+	state protoimpl.MessageState `protogen:"hybrid.v1"`
+	// Logins skipped entirely, e.g. "alloydbadmin" for the AlloyDB health agent.
+	IgnoredDbUsers []string `protobuf:"bytes,1,rep,name=ignored_db_users,json=ignoredDbUsers,proto3" json:"ignored_db_users,omitempty"`
+	// Client ranges skipped entirely, e.g. "127.0.0.0/8".
+	IgnoredClientCidrs []string `protobuf:"bytes,2,rep,name=ignored_client_cidrs,json=ignoredClientCidrs,proto3" json:"ignored_client_cidrs,omitempty"`
+	// Sliding windows to track. The profile stores training stats for each, and
+	// detection uses the same windows, so both sides measure the same thing.
+	// A signal may appear more than once with different window lengths.
+	Windows       []*LoginWindowConfig `protobuf:"bytes,3,rep,name=windows,proto3" json:"windows,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginProfileTrainingConfig) Reset() {
+	*x = LoginProfileTrainingConfig{}
+	mi := &file_v2_common_proto_model_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginProfileTrainingConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginProfileTrainingConfig) ProtoMessage() {}
+
+func (x *LoginProfileTrainingConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_model_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *LoginProfileTrainingConfig) GetIgnoredDbUsers() []string {
+	if x != nil {
+		return x.IgnoredDbUsers
+	}
+	return nil
+}
+
+func (x *LoginProfileTrainingConfig) GetIgnoredClientCidrs() []string {
+	if x != nil {
+		return x.IgnoredClientCidrs
+	}
+	return nil
+}
+
+func (x *LoginProfileTrainingConfig) GetWindows() []*LoginWindowConfig {
+	if x != nil {
+		return x.Windows
+	}
+	return nil
+}
+
+func (x *LoginProfileTrainingConfig) SetIgnoredDbUsers(v []string) {
+	x.IgnoredDbUsers = v
+}
+
+func (x *LoginProfileTrainingConfig) SetIgnoredClientCidrs(v []string) {
+	x.IgnoredClientCidrs = v
+}
+
+func (x *LoginProfileTrainingConfig) SetWindows(v []*LoginWindowConfig) {
+	x.Windows = v
+}
+
+type LoginProfileTrainingConfig_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Logins skipped entirely, e.g. "alloydbadmin" for the AlloyDB health agent.
+	IgnoredDbUsers []string
+	// Client ranges skipped entirely, e.g. "127.0.0.0/8".
+	IgnoredClientCidrs []string
+	// Sliding windows to track. The profile stores training stats for each, and
+	// detection uses the same windows, so both sides measure the same thing.
+	// A signal may appear more than once with different window lengths.
+	Windows []*LoginWindowConfig
+}
+
+func (b0 LoginProfileTrainingConfig_builder) Build() *LoginProfileTrainingConfig {
+	m0 := &LoginProfileTrainingConfig{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.IgnoredDbUsers = b.IgnoredDbUsers
+	x.IgnoredClientCidrs = b.IgnoredClientCidrs
+	x.Windows = b.Windows
+	return m0
+}
+
+type LoginWindowConfig struct {
+	state  protoimpl.MessageState `protogen:"hybrid.v1"`
+	Signal LoginWindowSignal      `protobuf:"varint,1,opt,name=signal,proto3,enum=experimental.anomaly_detection.v2.common.proto.LoginWindowSignal" json:"signal,omitempty"`
+	// Trailing time span counted, e.g. 15 minutes. At least 1ms.
+	Window        *durationpb.Duration `protobuf:"bytes,2,opt,name=window,proto3" json:"window,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginWindowConfig) Reset() {
+	*x = LoginWindowConfig{}
+	mi := &file_v2_common_proto_model_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginWindowConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginWindowConfig) ProtoMessage() {}
+
+func (x *LoginWindowConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_model_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *LoginWindowConfig) GetSignal() LoginWindowSignal {
+	if x != nil {
+		return x.Signal
+	}
+	return LoginWindowSignal_LOGIN_WINDOW_SIGNAL_UNSPECIFIED
+}
+
+func (x *LoginWindowConfig) GetWindow() *durationpb.Duration {
+	if x != nil {
+		return x.Window
+	}
+	return nil
+}
+
+func (x *LoginWindowConfig) SetSignal(v LoginWindowSignal) {
+	x.Signal = v
+}
+
+func (x *LoginWindowConfig) SetWindow(v *durationpb.Duration) {
+	x.Window = v
+}
+
+func (x *LoginWindowConfig) HasWindow() bool {
+	if x == nil {
+		return false
+	}
+	return x.Window != nil
+}
+
+func (x *LoginWindowConfig) ClearWindow() {
+	x.Window = nil
+}
+
+type LoginWindowConfig_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Signal LoginWindowSignal
+	// Trailing time span counted, e.g. 15 minutes. At least 1ms.
+	Window *durationpb.Duration
+}
+
+func (b0 LoginWindowConfig_builder) Build() *LoginWindowConfig {
+	m0 := &LoginWindowConfig{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Signal = b.Signal
+	x.Window = b.Window
+	return m0
+}
+
+// Training values of one sliding window. A value is recorded at every
+// training event the window counts, so these describe what the window looked
+// like at the moments detection will check it.
+type LoginWindowStats struct {
+	state  protoimpl.MessageState `protogen:"hybrid.v1"`
+	Window *LoginWindowConfig     `protobuf:"bytes,1,opt,name=window,proto3" json:"window,omitempty"`
+	// Number of training events the window counted.
+	ObservationCount int64   `protobuf:"varint,2,opt,name=observation_count,json=observationCount,proto3" json:"observation_count,omitempty"`
+	Mean             float64 `protobuf:"fixed64,3,opt,name=mean,proto3" json:"mean,omitempty"`
+	StdDev           float64 `protobuf:"fixed64,4,opt,name=std_dev,json=stdDev,proto3" json:"std_dev,omitempty"`
+	Max              int64   `protobuf:"varint,5,opt,name=max,proto3" json:"max,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *LoginWindowStats) Reset() {
+	*x = LoginWindowStats{}
+	mi := &file_v2_common_proto_model_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginWindowStats) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginWindowStats) ProtoMessage() {}
+
+func (x *LoginWindowStats) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_model_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *LoginWindowStats) GetWindow() *LoginWindowConfig {
+	if x != nil {
+		return x.Window
+	}
+	return nil
+}
+
+func (x *LoginWindowStats) GetObservationCount() int64 {
+	if x != nil {
+		return x.ObservationCount
+	}
+	return 0
+}
+
+func (x *LoginWindowStats) GetMean() float64 {
+	if x != nil {
+		return x.Mean
+	}
+	return 0
+}
+
+func (x *LoginWindowStats) GetStdDev() float64 {
+	if x != nil {
+		return x.StdDev
+	}
+	return 0
+}
+
+func (x *LoginWindowStats) GetMax() int64 {
+	if x != nil {
+		return x.Max
+	}
+	return 0
+}
+
+func (x *LoginWindowStats) SetWindow(v *LoginWindowConfig) {
+	x.Window = v
+}
+
+func (x *LoginWindowStats) SetObservationCount(v int64) {
+	x.ObservationCount = v
+}
+
+func (x *LoginWindowStats) SetMean(v float64) {
+	x.Mean = v
+}
+
+func (x *LoginWindowStats) SetStdDev(v float64) {
+	x.StdDev = v
+}
+
+func (x *LoginWindowStats) SetMax(v int64) {
+	x.Max = v
+}
+
+func (x *LoginWindowStats) HasWindow() bool {
+	if x == nil {
+		return false
+	}
+	return x.Window != nil
+}
+
+func (x *LoginWindowStats) ClearWindow() {
+	x.Window = nil
+}
+
+type LoginWindowStats_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Window *LoginWindowConfig
+	// Number of training events the window counted.
+	ObservationCount int64
+	Mean             float64
+	StdDev           float64
+	Max              int64
+}
+
+func (b0 LoginWindowStats_builder) Build() *LoginWindowStats {
+	m0 := &LoginWindowStats{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Window = b.Window
+	x.ObservationCount = b.ObservationCount
+	x.Mean = b.Mean
+	x.StdDev = b.StdDev
+	x.Max = b.Max
+	return m0
+}
+
+// A check that needs no settings besides on or off and its weight.
+type LoginSeenCheckConfig struct {
+	state   protoimpl.MessageState `protogen:"hybrid.v1"`
+	Enabled bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// Added to the score when the check fires.
+	Weight        float64 `protobuf:"fixed64,2,opt,name=weight,proto3" json:"weight,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginSeenCheckConfig) Reset() {
+	*x = LoginSeenCheckConfig{}
+	mi := &file_v2_common_proto_model_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginSeenCheckConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginSeenCheckConfig) ProtoMessage() {}
+
+func (x *LoginSeenCheckConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_model_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *LoginSeenCheckConfig) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *LoginSeenCheckConfig) GetWeight() float64 {
+	if x != nil {
+		return x.Weight
+	}
+	return 0
+}
+
+func (x *LoginSeenCheckConfig) SetEnabled(v bool) {
+	x.Enabled = v
+}
+
+func (x *LoginSeenCheckConfig) SetWeight(v float64) {
+	x.Weight = v
+}
+
+type LoginSeenCheckConfig_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Enabled bool
+	// Added to the score when the check fires.
+	Weight float64
+}
+
+func (b0 LoginSeenCheckConfig_builder) Build() *LoginSeenCheckConfig {
+	m0 := &LoginSeenCheckConfig{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Enabled = b.Enabled
+	x.Weight = b.Weight
+	return m0
+}
+
+// The network a client address belongs to is its first prefix-length bits,
+// e.g. 10.20.6.21 is on 10.20.0.0/16 with an IPv4 prefix length of 16.
+type LoginNetworkCheckConfig struct {
+	state   protoimpl.MessageState `protogen:"hybrid.v1"`
+	Enabled bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	Weight  float64                `protobuf:"fixed64,2,opt,name=weight,proto3" json:"weight,omitempty"`
+	// Network size for IPv4 addresses, 1 to 32. Defaults to 16 when unset.
+	Ipv4PrefixLength int32 `protobuf:"varint,3,opt,name=ipv4_prefix_length,json=ipv4PrefixLength,proto3" json:"ipv4_prefix_length,omitempty"`
+	// Network size for IPv6 addresses, 1 to 128. Defaults to 48 when unset.
+	Ipv6PrefixLength int32 `protobuf:"varint,4,opt,name=ipv6_prefix_length,json=ipv6PrefixLength,proto3" json:"ipv6_prefix_length,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *LoginNetworkCheckConfig) Reset() {
+	*x = LoginNetworkCheckConfig{}
+	mi := &file_v2_common_proto_model_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginNetworkCheckConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginNetworkCheckConfig) ProtoMessage() {}
+
+func (x *LoginNetworkCheckConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_model_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *LoginNetworkCheckConfig) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *LoginNetworkCheckConfig) GetWeight() float64 {
+	if x != nil {
+		return x.Weight
+	}
+	return 0
+}
+
+func (x *LoginNetworkCheckConfig) GetIpv4PrefixLength() int32 {
+	if x != nil {
+		return x.Ipv4PrefixLength
+	}
+	return 0
+}
+
+func (x *LoginNetworkCheckConfig) GetIpv6PrefixLength() int32 {
+	if x != nil {
+		return x.Ipv6PrefixLength
+	}
+	return 0
+}
+
+func (x *LoginNetworkCheckConfig) SetEnabled(v bool) {
+	x.Enabled = v
+}
+
+func (x *LoginNetworkCheckConfig) SetWeight(v float64) {
+	x.Weight = v
+}
+
+func (x *LoginNetworkCheckConfig) SetIpv4PrefixLength(v int32) {
+	x.Ipv4PrefixLength = v
+}
+
+func (x *LoginNetworkCheckConfig) SetIpv6PrefixLength(v int32) {
+	x.Ipv6PrefixLength = v
+}
+
+type LoginNetworkCheckConfig_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Enabled bool
+	Weight  float64
+	// Network size for IPv4 addresses, 1 to 32. Defaults to 16 when unset.
+	Ipv4PrefixLength int32
+	// Network size for IPv6 addresses, 1 to 128. Defaults to 48 when unset.
+	Ipv6PrefixLength int32
+}
+
+func (b0 LoginNetworkCheckConfig_builder) Build() *LoginNetworkCheckConfig {
+	m0 := &LoginNetworkCheckConfig{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Enabled = b.Enabled
+	x.Weight = b.Weight
+	x.Ipv4PrefixLength = b.Ipv4PrefixLength
+	x.Ipv6PrefixLength = b.Ipv6PrefixLength
+	return m0
+}
+
+type LoginOddHourCheckConfig struct {
+	state   protoimpl.MessageState `protogen:"hybrid.v1"`
+	Enabled bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	Weight  float64                `protobuf:"fixed64,2,opt,name=weight,proto3" json:"weight,omitempty"`
+	// Fires when the hour's share of training logins, smoothed as
+	// (logins in hour + 1) / (all logins + 24), is below this value.
+	MaxHourShare  float64 `protobuf:"fixed64,3,opt,name=max_hour_share,json=maxHourShare,proto3" json:"max_hour_share,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginOddHourCheckConfig) Reset() {
+	*x = LoginOddHourCheckConfig{}
+	mi := &file_v2_common_proto_model_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginOddHourCheckConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginOddHourCheckConfig) ProtoMessage() {}
+
+func (x *LoginOddHourCheckConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_model_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *LoginOddHourCheckConfig) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *LoginOddHourCheckConfig) GetWeight() float64 {
+	if x != nil {
+		return x.Weight
+	}
+	return 0
+}
+
+func (x *LoginOddHourCheckConfig) GetMaxHourShare() float64 {
+	if x != nil {
+		return x.MaxHourShare
+	}
+	return 0
+}
+
+func (x *LoginOddHourCheckConfig) SetEnabled(v bool) {
+	x.Enabled = v
+}
+
+func (x *LoginOddHourCheckConfig) SetWeight(v float64) {
+	x.Weight = v
+}
+
+func (x *LoginOddHourCheckConfig) SetMaxHourShare(v float64) {
+	x.MaxHourShare = v
+}
+
+type LoginOddHourCheckConfig_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Enabled bool
+	Weight  float64
+	// Fires when the hour's share of training logins, smoothed as
+	// (logins in hour + 1) / (all logins + 24), is below this value.
+	MaxHourShare float64
+}
+
+func (b0 LoginOddHourCheckConfig_builder) Build() *LoginOddHourCheckConfig {
+	m0 := &LoginOddHourCheckConfig{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Enabled = b.Enabled
+	x.Weight = b.Weight
+	x.MaxHourShare = b.MaxHourShare
+	return m0
+}
+
+// A check on one sliding window. It fires when the window's value reaches
+// max(min_count, training limit). The training limit is
+// training mean + std_dev_multiplier * training std_dev, or the Poisson limit
+// when max_poisson_tail_probability is set.
+type LoginWindowCheckConfig struct {
+	state   protoimpl.MessageState `protogen:"hybrid.v1"`
+	Enabled bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	Weight  float64                `protobuf:"fixed64,2,opt,name=weight,proto3" json:"weight,omitempty"`
+	// Which of the profile's windows for this check's signal to use. When
+	// unset, the first window with that signal is used.
+	Window           *durationpb.Duration `protobuf:"bytes,3,opt,name=window,proto3" json:"window,omitempty"`
+	StdDevMultiplier float64              `protobuf:"fixed64,4,opt,name=std_dev_multiplier,json=stdDevMultiplier,proto3" json:"std_dev_multiplier,omitempty"`
+	// Floor for the threshold. Needed because quiet training windows often
+	// have a spread of 0, which would make one extra event look anomalous.
+	MinCount int64 `protobuf:"varint,5,opt,name=min_count,json=minCount,proto3" json:"min_count,omitempty"`
+	// When positive, replaces mean + std_dev_multiplier * std_dev with a Poisson
+	// limit: the smallest count whose chance under normal traffic is below this
+	// probability, e.g. 1e-6. Window values are recorded at each counted event,
+	// so a value is that event plus the others in the window; the others are
+	// modelled as Poisson with mean (training mean - 1). std_dev_multiplier is
+	// ignored in this mode.
+	MaxPoissonTailProbability float64 `protobuf:"fixed64,6,opt,name=max_poisson_tail_probability,json=maxPoissonTailProbability,proto3" json:"max_poisson_tail_probability,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *LoginWindowCheckConfig) Reset() {
+	*x = LoginWindowCheckConfig{}
+	mi := &file_v2_common_proto_model_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginWindowCheckConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginWindowCheckConfig) ProtoMessage() {}
+
+func (x *LoginWindowCheckConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_model_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *LoginWindowCheckConfig) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *LoginWindowCheckConfig) GetWeight() float64 {
+	if x != nil {
+		return x.Weight
+	}
+	return 0
+}
+
+func (x *LoginWindowCheckConfig) GetWindow() *durationpb.Duration {
+	if x != nil {
+		return x.Window
+	}
+	return nil
+}
+
+func (x *LoginWindowCheckConfig) GetStdDevMultiplier() float64 {
+	if x != nil {
+		return x.StdDevMultiplier
+	}
+	return 0
+}
+
+func (x *LoginWindowCheckConfig) GetMinCount() int64 {
+	if x != nil {
+		return x.MinCount
+	}
+	return 0
+}
+
+func (x *LoginWindowCheckConfig) GetMaxPoissonTailProbability() float64 {
+	if x != nil {
+		return x.MaxPoissonTailProbability
+	}
+	return 0
+}
+
+func (x *LoginWindowCheckConfig) SetEnabled(v bool) {
+	x.Enabled = v
+}
+
+func (x *LoginWindowCheckConfig) SetWeight(v float64) {
+	x.Weight = v
+}
+
+func (x *LoginWindowCheckConfig) SetWindow(v *durationpb.Duration) {
+	x.Window = v
+}
+
+func (x *LoginWindowCheckConfig) SetStdDevMultiplier(v float64) {
+	x.StdDevMultiplier = v
+}
+
+func (x *LoginWindowCheckConfig) SetMinCount(v int64) {
+	x.MinCount = v
+}
+
+func (x *LoginWindowCheckConfig) SetMaxPoissonTailProbability(v float64) {
+	x.MaxPoissonTailProbability = v
+}
+
+func (x *LoginWindowCheckConfig) HasWindow() bool {
+	if x == nil {
+		return false
+	}
+	return x.Window != nil
+}
+
+func (x *LoginWindowCheckConfig) ClearWindow() {
+	x.Window = nil
+}
+
+type LoginWindowCheckConfig_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Enabled bool
+	Weight  float64
+	// Which of the profile's windows for this check's signal to use. When
+	// unset, the first window with that signal is used.
+	Window           *durationpb.Duration
+	StdDevMultiplier float64
+	// Floor for the threshold. Needed because quiet training windows often
+	// have a spread of 0, which would make one extra event look anomalous.
+	MinCount int64
+	// When positive, replaces mean + std_dev_multiplier * std_dev with a Poisson
+	// limit: the smallest count whose chance under normal traffic is below this
+	// probability, e.g. 1e-6. Window values are recorded at each counted event,
+	// so a value is that event plus the others in the window; the others are
+	// modelled as Poisson with mean (training mean - 1). std_dev_multiplier is
+	// ignored in this mode.
+	MaxPoissonTailProbability float64
+}
+
+func (b0 LoginWindowCheckConfig_builder) Build() *LoginWindowCheckConfig {
+	m0 := &LoginWindowCheckConfig{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Enabled = b.Enabled
+	x.Weight = b.Weight
+	x.Window = b.Window
+	x.StdDevMultiplier = b.StdDevMultiplier
+	x.MinCount = b.MinCount
+	x.MaxPoissonTailProbability = b.MaxPoissonTailProbability
+	return m0
+}
+
+// Settings for scoring connection events against a login profile. Every
+// check that fires adds its weight, and an event whose total reaches
+// alert_line is flagged.
+type LoginDetectionConfig struct {
+	state            protoimpl.MessageState   `protogen:"hybrid.v1"`
+	AlertLine        float64                  `protobuf:"fixed64,1,opt,name=alert_line,json=alertLine,proto3" json:"alert_line,omitempty"`
+	NewClientAddress *LoginSeenCheckConfig    `protobuf:"bytes,2,opt,name=new_client_address,json=newClientAddress,proto3" json:"new_client_address,omitempty"`
+	NewDbUser        *LoginSeenCheckConfig    `protobuf:"bytes,3,opt,name=new_db_user,json=newDbUser,proto3" json:"new_db_user,omitempty"`
+	OddHour          *LoginOddHourCheckConfig `protobuf:"bytes,4,opt,name=odd_hour,json=oddHour,proto3" json:"odd_hour,omitempty"`
+	// Uses a LOGIN_WINDOW_SIGNAL_FAILED_LOGINS window.
+	FailedLoginBurst *LoginWindowCheckConfig `protobuf:"bytes,5,opt,name=failed_login_burst,json=failedLoginBurst,proto3" json:"failed_login_burst,omitempty"`
+	// Uses a LOGIN_WINDOW_SIGNAL_FAILED_LOGINS_PER_ADDRESS window.
+	FailedLoginsPerAddress *LoginWindowCheckConfig `protobuf:"bytes,6,opt,name=failed_logins_per_address,json=failedLoginsPerAddress,proto3" json:"failed_logins_per_address,omitempty"`
+	// Uses a LOGIN_WINDOW_SIGNAL_DISTINCT_USERS_PER_ADDRESS window.
+	DistinctUsersPerAddress *LoginWindowCheckConfig `protobuf:"bytes,7,opt,name=distinct_users_per_address,json=distinctUsersPerAddress,proto3" json:"distinct_users_per_address,omitempty"`
+	// Uses a LOGIN_WINDOW_SIGNAL_DROPPED_CONNECTIONS_PER_ADDRESS window. Only
+	// min_count applies, since normal traffic is expected to have no dropped
+	// connections at all.
+	Scanner *LoginWindowCheckConfig `protobuf:"bytes,8,opt,name=scanner,proto3" json:"scanner,omitempty"`
+	// Separates a known user on a new company device (new address, known
+	// network) from a stolen password used from elsewhere (new network).
+	NewClientNetwork *LoginNetworkCheckConfig `protobuf:"bytes,9,opt,name=new_client_network,json=newClientNetwork,proto3" json:"new_client_network,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *LoginDetectionConfig) Reset() {
+	*x = LoginDetectionConfig{}
+	mi := &file_v2_common_proto_model_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginDetectionConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginDetectionConfig) ProtoMessage() {}
+
+func (x *LoginDetectionConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_model_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *LoginDetectionConfig) GetAlertLine() float64 {
+	if x != nil {
+		return x.AlertLine
+	}
+	return 0
+}
+
+func (x *LoginDetectionConfig) GetNewClientAddress() *LoginSeenCheckConfig {
+	if x != nil {
+		return x.NewClientAddress
+	}
+	return nil
+}
+
+func (x *LoginDetectionConfig) GetNewDbUser() *LoginSeenCheckConfig {
+	if x != nil {
+		return x.NewDbUser
+	}
+	return nil
+}
+
+func (x *LoginDetectionConfig) GetOddHour() *LoginOddHourCheckConfig {
+	if x != nil {
+		return x.OddHour
+	}
+	return nil
+}
+
+func (x *LoginDetectionConfig) GetFailedLoginBurst() *LoginWindowCheckConfig {
+	if x != nil {
+		return x.FailedLoginBurst
+	}
+	return nil
+}
+
+func (x *LoginDetectionConfig) GetFailedLoginsPerAddress() *LoginWindowCheckConfig {
+	if x != nil {
+		return x.FailedLoginsPerAddress
+	}
+	return nil
+}
+
+func (x *LoginDetectionConfig) GetDistinctUsersPerAddress() *LoginWindowCheckConfig {
+	if x != nil {
+		return x.DistinctUsersPerAddress
+	}
+	return nil
+}
+
+func (x *LoginDetectionConfig) GetScanner() *LoginWindowCheckConfig {
+	if x != nil {
+		return x.Scanner
+	}
+	return nil
+}
+
+func (x *LoginDetectionConfig) GetNewClientNetwork() *LoginNetworkCheckConfig {
+	if x != nil {
+		return x.NewClientNetwork
+	}
+	return nil
+}
+
+func (x *LoginDetectionConfig) SetAlertLine(v float64) {
+	x.AlertLine = v
+}
+
+func (x *LoginDetectionConfig) SetNewClientAddress(v *LoginSeenCheckConfig) {
+	x.NewClientAddress = v
+}
+
+func (x *LoginDetectionConfig) SetNewDbUser(v *LoginSeenCheckConfig) {
+	x.NewDbUser = v
+}
+
+func (x *LoginDetectionConfig) SetOddHour(v *LoginOddHourCheckConfig) {
+	x.OddHour = v
+}
+
+func (x *LoginDetectionConfig) SetFailedLoginBurst(v *LoginWindowCheckConfig) {
+	x.FailedLoginBurst = v
+}
+
+func (x *LoginDetectionConfig) SetFailedLoginsPerAddress(v *LoginWindowCheckConfig) {
+	x.FailedLoginsPerAddress = v
+}
+
+func (x *LoginDetectionConfig) SetDistinctUsersPerAddress(v *LoginWindowCheckConfig) {
+	x.DistinctUsersPerAddress = v
+}
+
+func (x *LoginDetectionConfig) SetScanner(v *LoginWindowCheckConfig) {
+	x.Scanner = v
+}
+
+func (x *LoginDetectionConfig) SetNewClientNetwork(v *LoginNetworkCheckConfig) {
+	x.NewClientNetwork = v
+}
+
+func (x *LoginDetectionConfig) HasNewClientAddress() bool {
+	if x == nil {
+		return false
+	}
+	return x.NewClientAddress != nil
+}
+
+func (x *LoginDetectionConfig) HasNewDbUser() bool {
+	if x == nil {
+		return false
+	}
+	return x.NewDbUser != nil
+}
+
+func (x *LoginDetectionConfig) HasOddHour() bool {
+	if x == nil {
+		return false
+	}
+	return x.OddHour != nil
+}
+
+func (x *LoginDetectionConfig) HasFailedLoginBurst() bool {
+	if x == nil {
+		return false
+	}
+	return x.FailedLoginBurst != nil
+}
+
+func (x *LoginDetectionConfig) HasFailedLoginsPerAddress() bool {
+	if x == nil {
+		return false
+	}
+	return x.FailedLoginsPerAddress != nil
+}
+
+func (x *LoginDetectionConfig) HasDistinctUsersPerAddress() bool {
+	if x == nil {
+		return false
+	}
+	return x.DistinctUsersPerAddress != nil
+}
+
+func (x *LoginDetectionConfig) HasScanner() bool {
+	if x == nil {
+		return false
+	}
+	return x.Scanner != nil
+}
+
+func (x *LoginDetectionConfig) HasNewClientNetwork() bool {
+	if x == nil {
+		return false
+	}
+	return x.NewClientNetwork != nil
+}
+
+func (x *LoginDetectionConfig) ClearNewClientAddress() {
+	x.NewClientAddress = nil
+}
+
+func (x *LoginDetectionConfig) ClearNewDbUser() {
+	x.NewDbUser = nil
+}
+
+func (x *LoginDetectionConfig) ClearOddHour() {
+	x.OddHour = nil
+}
+
+func (x *LoginDetectionConfig) ClearFailedLoginBurst() {
+	x.FailedLoginBurst = nil
+}
+
+func (x *LoginDetectionConfig) ClearFailedLoginsPerAddress() {
+	x.FailedLoginsPerAddress = nil
+}
+
+func (x *LoginDetectionConfig) ClearDistinctUsersPerAddress() {
+	x.DistinctUsersPerAddress = nil
+}
+
+func (x *LoginDetectionConfig) ClearScanner() {
+	x.Scanner = nil
+}
+
+func (x *LoginDetectionConfig) ClearNewClientNetwork() {
+	x.NewClientNetwork = nil
+}
+
+type LoginDetectionConfig_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	AlertLine        float64
+	NewClientAddress *LoginSeenCheckConfig
+	NewDbUser        *LoginSeenCheckConfig
+	OddHour          *LoginOddHourCheckConfig
+	// Uses a LOGIN_WINDOW_SIGNAL_FAILED_LOGINS window.
+	FailedLoginBurst *LoginWindowCheckConfig
+	// Uses a LOGIN_WINDOW_SIGNAL_FAILED_LOGINS_PER_ADDRESS window.
+	FailedLoginsPerAddress *LoginWindowCheckConfig
+	// Uses a LOGIN_WINDOW_SIGNAL_DISTINCT_USERS_PER_ADDRESS window.
+	DistinctUsersPerAddress *LoginWindowCheckConfig
+	// Uses a LOGIN_WINDOW_SIGNAL_DROPPED_CONNECTIONS_PER_ADDRESS window. Only
+	// min_count applies, since normal traffic is expected to have no dropped
+	// connections at all.
+	Scanner *LoginWindowCheckConfig
+	// Separates a known user on a new company device (new address, known
+	// network) from a stolen password used from elsewhere (new network).
+	NewClientNetwork *LoginNetworkCheckConfig
+}
+
+func (b0 LoginDetectionConfig_builder) Build() *LoginDetectionConfig {
+	m0 := &LoginDetectionConfig{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.AlertLine = b.AlertLine
+	x.NewClientAddress = b.NewClientAddress
+	x.NewDbUser = b.NewDbUser
+	x.OddHour = b.OddHour
+	x.FailedLoginBurst = b.FailedLoginBurst
+	x.FailedLoginsPerAddress = b.FailedLoginsPerAddress
+	x.DistinctUsersPerAddress = b.DistinctUsersPerAddress
+	x.Scanner = b.Scanner
+	x.NewClientNetwork = b.NewClientNetwork
+	return m0
+}
+
+type LoginProfileScenario struct {
+	state         protoimpl.MessageState      `protogen:"hybrid.v1"`
+	ModelData     *LoginProfileModel          `protobuf:"bytes,1,opt,name=model_data,json=modelData,proto3" json:"model_data,omitempty"`
+	Config        *LoginProfileTrainingConfig `protobuf:"bytes,2,opt,name=config,proto3" json:"config,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginProfileScenario) Reset() {
+	*x = LoginProfileScenario{}
+	mi := &file_v2_common_proto_model_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginProfileScenario) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginProfileScenario) ProtoMessage() {}
+
+func (x *LoginProfileScenario) ProtoReflect() protoreflect.Message {
+	mi := &file_v2_common_proto_model_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *LoginProfileScenario) GetModelData() *LoginProfileModel {
+	if x != nil {
+		return x.ModelData
+	}
+	return nil
+}
+
+func (x *LoginProfileScenario) GetConfig() *LoginProfileTrainingConfig {
+	if x != nil {
+		return x.Config
+	}
+	return nil
+}
+
+func (x *LoginProfileScenario) SetModelData(v *LoginProfileModel) {
+	x.ModelData = v
+}
+
+func (x *LoginProfileScenario) SetConfig(v *LoginProfileTrainingConfig) {
+	x.Config = v
+}
+
+func (x *LoginProfileScenario) HasModelData() bool {
+	if x == nil {
+		return false
+	}
+	return x.ModelData != nil
+}
+
+func (x *LoginProfileScenario) HasConfig() bool {
+	if x == nil {
+		return false
+	}
+	return x.Config != nil
+}
+
+func (x *LoginProfileScenario) ClearModelData() {
+	x.ModelData = nil
+}
+
+func (x *LoginProfileScenario) ClearConfig() {
+	x.Config = nil
+}
+
+type LoginProfileScenario_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ModelData *LoginProfileModel
+	Config    *LoginProfileTrainingConfig
+}
+
+func (b0 LoginProfileScenario_builder) Build() *LoginProfileScenario {
+	m0 := &LoginProfileScenario{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.ModelData = b.ModelData
+	x.Config = b.Config
+	return m0
+}
+
 type ModelMetadata struct {
 	state                    protoimpl.MessageState `protogen:"hybrid.v1"`
 	TrainingTime             *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=training_time,json=trainingTime,proto3" json:"training_time,omitempty"`
@@ -1267,7 +3059,7 @@ type ModelMetadata struct {
 
 func (x *ModelMetadata) Reset() {
 	*x = ModelMetadata{}
-	mi := &file_v2_common_proto_model_proto_msgTypes[14]
+	mi := &file_v2_common_proto_model_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1279,7 +3071,7 @@ func (x *ModelMetadata) String() string {
 func (*ModelMetadata) ProtoMessage() {}
 
 func (x *ModelMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_v2_common_proto_model_proto_msgTypes[14]
+	mi := &file_v2_common_proto_model_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1423,6 +3215,7 @@ type Model struct {
 	//	*Model_TrafficDeviation
 	//	*Model_VolumetricSpike
 	//	*Model_TemporalDeviation
+	//	*Model_LoginProfile
 	Scenario      isModel_Scenario `protobuf_oneof:"scenario"`
 	Metadata      *ModelMetadata   `protobuf:"bytes,4,opt,name=metadata,proto3,oneof" json:"metadata,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1431,7 +3224,7 @@ type Model struct {
 
 func (x *Model) Reset() {
 	*x = Model{}
-	mi := &file_v2_common_proto_model_proto_msgTypes[15]
+	mi := &file_v2_common_proto_model_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1443,7 +3236,7 @@ func (x *Model) String() string {
 func (*Model) ProtoMessage() {}
 
 func (x *Model) ProtoReflect() protoreflect.Message {
-	mi := &file_v2_common_proto_model_proto_msgTypes[15]
+	mi := &file_v2_common_proto_model_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1488,6 +3281,15 @@ func (x *Model) GetTemporalDeviation() *TemporalDeviationScenario {
 	return nil
 }
 
+func (x *Model) GetLoginProfile() *LoginProfileScenario {
+	if x != nil {
+		if x, ok := x.Scenario.(*Model_LoginProfile); ok {
+			return x.LoginProfile
+		}
+	}
+	return nil
+}
+
 func (x *Model) GetMetadata() *ModelMetadata {
 	if x != nil {
 		return x.Metadata
@@ -1517,6 +3319,14 @@ func (x *Model) SetTemporalDeviation(v *TemporalDeviationScenario) {
 		return
 	}
 	x.Scenario = &Model_TemporalDeviation{v}
+}
+
+func (x *Model) SetLoginProfile(v *LoginProfileScenario) {
+	if v == nil {
+		x.Scenario = nil
+		return
+	}
+	x.Scenario = &Model_LoginProfile{v}
 }
 
 func (x *Model) SetMetadata(v *ModelMetadata) {
@@ -1554,6 +3364,14 @@ func (x *Model) HasTemporalDeviation() bool {
 	return ok
 }
 
+func (x *Model) HasLoginProfile() bool {
+	if x == nil {
+		return false
+	}
+	_, ok := x.Scenario.(*Model_LoginProfile)
+	return ok
+}
+
 func (x *Model) HasMetadata() bool {
 	if x == nil {
 		return false
@@ -1583,6 +3401,12 @@ func (x *Model) ClearTemporalDeviation() {
 	}
 }
 
+func (x *Model) ClearLoginProfile() {
+	if _, ok := x.Scenario.(*Model_LoginProfile); ok {
+		x.Scenario = nil
+	}
+}
+
 func (x *Model) ClearMetadata() {
 	x.Metadata = nil
 }
@@ -1591,6 +3415,7 @@ const Model_Scenario_not_set_case case_Model_Scenario = 0
 const Model_TrafficDeviation_case case_Model_Scenario = 1
 const Model_VolumetricSpike_case case_Model_Scenario = 2
 const Model_TemporalDeviation_case case_Model_Scenario = 3
+const Model_LoginProfile_case case_Model_Scenario = 5
 
 func (x *Model) WhichScenario() case_Model_Scenario {
 	if x == nil {
@@ -1603,6 +3428,8 @@ func (x *Model) WhichScenario() case_Model_Scenario {
 		return Model_VolumetricSpike_case
 	case *Model_TemporalDeviation:
 		return Model_TemporalDeviation_case
+	case *Model_LoginProfile:
+		return Model_LoginProfile_case
 	default:
 		return Model_Scenario_not_set_case
 	}
@@ -1615,6 +3442,8 @@ type Model_builder struct {
 	TrafficDeviation  *TrafficDeviationScenario
 	VolumetricSpike   *VolumetricSpikeScenario
 	TemporalDeviation *TemporalDeviationScenario
+	// 4 is taken by metadata.
+	LoginProfile *LoginProfileScenario
 	// -- end of Scenario
 	Metadata *ModelMetadata
 }
@@ -1632,6 +3461,9 @@ func (b0 Model_builder) Build() *Model {
 	if b.TemporalDeviation != nil {
 		x.Scenario = &Model_TemporalDeviation{b.TemporalDeviation}
 	}
+	if b.LoginProfile != nil {
+		x.Scenario = &Model_LoginProfile{b.LoginProfile}
+	}
 	x.Metadata = b.Metadata
 	return m0
 }
@@ -1639,7 +3471,7 @@ func (b0 Model_builder) Build() *Model {
 type case_Model_Scenario protoreflect.FieldNumber
 
 func (x case_Model_Scenario) String() string {
-	md := file_v2_common_proto_model_proto_msgTypes[15].Descriptor()
+	md := file_v2_common_proto_model_proto_msgTypes[28].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -1662,11 +3494,18 @@ type Model_TemporalDeviation struct {
 	TemporalDeviation *TemporalDeviationScenario `protobuf:"bytes,3,opt,name=temporal_deviation,json=temporalDeviation,proto3,oneof"`
 }
 
+type Model_LoginProfile struct {
+	// 4 is taken by metadata.
+	LoginProfile *LoginProfileScenario `protobuf:"bytes,5,opt,name=login_profile,json=loginProfile,proto3,oneof"`
+}
+
 func (*Model_TrafficDeviation) isModel_Scenario() {}
 
 func (*Model_VolumetricSpike) isModel_Scenario() {}
 
 func (*Model_TemporalDeviation) isModel_Scenario() {}
+
+func (*Model_LoginProfile) isModel_Scenario() {}
 
 var File_v2_common_proto_model_proto protoreflect.FileDescriptor
 
@@ -1723,76 +3562,212 @@ const file_v2_common_proto_model_proto_rawDesc = "" +
 	"\x19TemporalDeviationScenario\x12e\n" +
 	"\n" +
 	"model_data\x18\x01 \x01(\v2F.experimental.anomaly_detection.v2.common.proto.TemporalDeviationModelR\tmodelData\x12g\n" +
-	"\x06config\x18\x02 \x01(\v2O.experimental.anomaly_detection.v2.common.proto.TemporalDeviationTrainingConfigR\x06config\"\xf0\x02\n" +
+	"\x06config\x18\x02 \x01(\v2O.experimental.anomaly_detection.v2.common.proto.TemporalDeviationTrainingConfigR\x06config\"\xe4\x01\n" +
+	"\x11SeenClientAddress\x12%\n" +
+	"\x0eclient_address\x18\x01 \x01(\tR\rclientAddress\x124\n" +
+	"\x16successful_login_count\x18\x02 \x01(\x03R\x14successfulLoginCount\x129\n" +
+	"\n" +
+	"first_seen\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tfirstSeen\x127\n" +
+	"\tlast_seen\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\blastSeen\"\xcf\x01\n" +
+	"\n" +
+	"SeenDbUser\x12\x17\n" +
+	"\adb_user\x18\x01 \x01(\tR\x06dbUser\x124\n" +
+	"\x16successful_login_count\x18\x02 \x01(\x03R\x14successfulLoginCount\x129\n" +
+	"\n" +
+	"first_seen\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tfirstSeen\x127\n" +
+	"\tlast_seen\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\blastSeen\"Q\n" +
+	"\x10HourlyCountStats\x12\x12\n" +
+	"\x04mean\x18\x01 \x01(\x01R\x04mean\x12\x17\n" +
+	"\astd_dev\x18\x02 \x01(\x01R\x06stdDev\x12\x10\n" +
+	"\x03max\x18\x03 \x01(\x03R\x03max\"\x8b\a\n" +
+	"\x11LoginProfileModel\x12u\n" +
+	"\x15seen_client_addresses\x18\x01 \x03(\v2A.experimental.anomaly_detection.v2.common.proto.SeenClientAddressR\x13seenClientAddresses\x12^\n" +
+	"\rseen_db_users\x18\x02 \x03(\v2:.experimental.anomaly_detection.v2.common.proto.SeenDbUserR\vseenDbUsers\x12E\n" +
+	" successful_logins_by_hour_of_day\x18\x03 \x03(\x03R\x1bsuccessfulLoginsByHourOfDay\x12}\n" +
+	"\x1asuccessful_logins_per_hour\x18\x04 \x01(\v2@.experimental.anomaly_detection.v2.common.proto.HourlyCountStatsR\x17successfulLoginsPerHour\x12u\n" +
+	"\x16failed_logins_per_hour\x18\x05 \x01(\v2@.experimental.anomaly_detection.v2.common.proto.HourlyCountStatsR\x13failedLoginsPerHour\x12\x81\x01\n" +
+	"\x1cdropped_connections_per_hour\x18\x06 \x01(\v2@.experimental.anomaly_detection.v2.common.proto.HourlyCountStatsR\x19droppedConnectionsPerHour\x12R\n" +
+	"'max_distinct_users_per_address_per_hour\x18\a \x01(\x03R!maxDistinctUsersPerAddressPerHour\x12%\n" +
+	"\x0etraining_hours\x18\b \x01(\x03R\rtrainingHours\x12c\n" +
+	"\fwindow_stats\x18\t \x03(\v2@.experimental.anomaly_detection.v2.common.proto.LoginWindowStatsR\vwindowStats\"\xd5\x01\n" +
+	"\x1aLoginProfileTrainingConfig\x12(\n" +
+	"\x10ignored_db_users\x18\x01 \x03(\tR\x0eignoredDbUsers\x120\n" +
+	"\x14ignored_client_cidrs\x18\x02 \x03(\tR\x12ignoredClientCidrs\x12[\n" +
+	"\awindows\x18\x03 \x03(\v2A.experimental.anomaly_detection.v2.common.proto.LoginWindowConfigR\awindows\"\xa1\x01\n" +
+	"\x11LoginWindowConfig\x12Y\n" +
+	"\x06signal\x18\x01 \x01(\x0e2A.experimental.anomaly_detection.v2.common.proto.LoginWindowSignalR\x06signal\x121\n" +
+	"\x06window\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\x06window\"\xd9\x01\n" +
+	"\x10LoginWindowStats\x12Y\n" +
+	"\x06window\x18\x01 \x01(\v2A.experimental.anomaly_detection.v2.common.proto.LoginWindowConfigR\x06window\x12+\n" +
+	"\x11observation_count\x18\x02 \x01(\x03R\x10observationCount\x12\x12\n" +
+	"\x04mean\x18\x03 \x01(\x01R\x04mean\x12\x17\n" +
+	"\astd_dev\x18\x04 \x01(\x01R\x06stdDev\x12\x10\n" +
+	"\x03max\x18\x05 \x01(\x03R\x03max\"H\n" +
+	"\x14LoginSeenCheckConfig\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x16\n" +
+	"\x06weight\x18\x02 \x01(\x01R\x06weight\"\xa7\x01\n" +
+	"\x17LoginNetworkCheckConfig\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x16\n" +
+	"\x06weight\x18\x02 \x01(\x01R\x06weight\x12,\n" +
+	"\x12ipv4_prefix_length\x18\x03 \x01(\x05R\x10ipv4PrefixLength\x12,\n" +
+	"\x12ipv6_prefix_length\x18\x04 \x01(\x05R\x10ipv6PrefixLength\"q\n" +
+	"\x17LoginOddHourCheckConfig\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x16\n" +
+	"\x06weight\x18\x02 \x01(\x01R\x06weight\x12$\n" +
+	"\x0emax_hour_share\x18\x03 \x01(\x01R\fmaxHourShare\"\x89\x02\n" +
+	"\x16LoginWindowCheckConfig\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x16\n" +
+	"\x06weight\x18\x02 \x01(\x01R\x06weight\x121\n" +
+	"\x06window\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\x06window\x12,\n" +
+	"\x12std_dev_multiplier\x18\x04 \x01(\x01R\x10stdDevMultiplier\x12\x1b\n" +
+	"\tmin_count\x18\x05 \x01(\x03R\bminCount\x12?\n" +
+	"\x1cmax_poisson_tail_probability\x18\x06 \x01(\x01R\x19maxPoissonTailProbability\"\xcc\a\n" +
+	"\x14LoginDetectionConfig\x12\x1d\n" +
+	"\n" +
+	"alert_line\x18\x01 \x01(\x01R\talertLine\x12r\n" +
+	"\x12new_client_address\x18\x02 \x01(\v2D.experimental.anomaly_detection.v2.common.proto.LoginSeenCheckConfigR\x10newClientAddress\x12d\n" +
+	"\vnew_db_user\x18\x03 \x01(\v2D.experimental.anomaly_detection.v2.common.proto.LoginSeenCheckConfigR\tnewDbUser\x12b\n" +
+	"\bodd_hour\x18\x04 \x01(\v2G.experimental.anomaly_detection.v2.common.proto.LoginOddHourCheckConfigR\aoddHour\x12t\n" +
+	"\x12failed_login_burst\x18\x05 \x01(\v2F.experimental.anomaly_detection.v2.common.proto.LoginWindowCheckConfigR\x10failedLoginBurst\x12\x81\x01\n" +
+	"\x19failed_logins_per_address\x18\x06 \x01(\v2F.experimental.anomaly_detection.v2.common.proto.LoginWindowCheckConfigR\x16failedLoginsPerAddress\x12\x83\x01\n" +
+	"\x1adistinct_users_per_address\x18\a \x01(\v2F.experimental.anomaly_detection.v2.common.proto.LoginWindowCheckConfigR\x17distinctUsersPerAddress\x12`\n" +
+	"\ascanner\x18\b \x01(\v2F.experimental.anomaly_detection.v2.common.proto.LoginWindowCheckConfigR\ascanner\x12u\n" +
+	"\x12new_client_network\x18\t \x01(\v2G.experimental.anomaly_detection.v2.common.proto.LoginNetworkCheckConfigR\x10newClientNetwork\"\xdc\x01\n" +
+	"\x14LoginProfileScenario\x12`\n" +
+	"\n" +
+	"model_data\x18\x01 \x01(\v2A.experimental.anomaly_detection.v2.common.proto.LoginProfileModelR\tmodelData\x12b\n" +
+	"\x06config\x18\x02 \x01(\v2J.experimental.anomaly_detection.v2.common.proto.LoginProfileTrainingConfigR\x06config\"\xf0\x02\n" +
 	"\rModelMetadata\x12?\n" +
 	"\rtraining_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\ftrainingTime\x12'\n" +
 	"\x0ftrainer_version\x18\x02 \x01(\tR\x0etrainerVersion\x12B\n" +
 	"\x0fdata_start_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\rdataStartTime\x12>\n" +
 	"\rdata_end_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\vdataEndTime\x12=\n" +
 	"\x1btotal_log_entries_processed\x18\x05 \x01(\x03R\x18totalLogEntriesProcessed\x122\n" +
-	"\x15filter_cel_expression\x18\x06 \x01(\tR\x13filterCelExpression\"\xeb\x03\n" +
+	"\x15filter_cel_expression\x18\x06 \x01(\tR\x13filterCelExpression\"\xd8\x04\n" +
 	"\x05Model\x12w\n" +
 	"\x11traffic_deviation\x18\x01 \x01(\v2H.experimental.anomaly_detection.v2.common.proto.TrafficDeviationScenarioH\x00R\x10trafficDeviation\x12t\n" +
 	"\x10volumetric_spike\x18\x02 \x01(\v2G.experimental.anomaly_detection.v2.common.proto.VolumetricSpikeScenarioH\x00R\x0fvolumetricSpike\x12z\n" +
-	"\x12temporal_deviation\x18\x03 \x01(\v2I.experimental.anomaly_detection.v2.common.proto.TemporalDeviationScenarioH\x00R\x11temporalDeviation\x12^\n" +
+	"\x12temporal_deviation\x18\x03 \x01(\v2I.experimental.anomaly_detection.v2.common.proto.TemporalDeviationScenarioH\x00R\x11temporalDeviation\x12k\n" +
+	"\rlogin_profile\x18\x05 \x01(\v2D.experimental.anomaly_detection.v2.common.proto.LoginProfileScenarioH\x00R\floginProfile\x12^\n" +
 	"\bmetadata\x18\x04 \x01(\v2=.experimental.anomaly_detection.v2.common.proto.ModelMetadataH\x01R\bmetadata\x88\x01\x01B\n" +
 	"\n" +
 	"\bscenarioB\v\n" +
-	"\t_metadataBmZkgithub.com/GoogleCloudPlatform/alloydb-omni-samples/experimental/anomaly-detection/v2/common/proto;commonpbb\x06proto3"
+	"\t_metadata*\xdb\x02\n" +
+	"\x11LoginWindowSignal\x12#\n" +
+	"\x1fLOGIN_WINDOW_SIGNAL_UNSPECIFIED\x10\x00\x12%\n" +
+	"!LOGIN_WINDOW_SIGNAL_FAILED_LOGINS\x10\x01\x121\n" +
+	"-LOGIN_WINDOW_SIGNAL_FAILED_LOGINS_PER_ADDRESS\x10\x02\x122\n" +
+	".LOGIN_WINDOW_SIGNAL_DISTINCT_USERS_PER_ADDRESS\x10\x03\x12/\n" +
+	"+LOGIN_WINDOW_SIGNAL_CONNECTIONS_PER_ADDRESS\x10\x04\x127\n" +
+	"3LOGIN_WINDOW_SIGNAL_DROPPED_CONNECTIONS_PER_ADDRESS\x10\x05\x12)\n" +
+	"%LOGIN_WINDOW_SIGNAL_SUCCESSFUL_LOGINS\x10\x06*\xbc\x02\n" +
+	"\n" +
+	"LoginCheck\x12\x1b\n" +
+	"\x17LOGIN_CHECK_UNSPECIFIED\x10\x00\x12\"\n" +
+	"\x1eLOGIN_CHECK_NEW_CLIENT_ADDRESS\x10\x01\x12\x1b\n" +
+	"\x17LOGIN_CHECK_NEW_DB_USER\x10\x02\x12\x18\n" +
+	"\x14LOGIN_CHECK_ODD_HOUR\x10\x03\x12\"\n" +
+	"\x1eLOGIN_CHECK_FAILED_LOGIN_BURST\x10\x04\x12)\n" +
+	"%LOGIN_CHECK_FAILED_LOGINS_PER_ADDRESS\x10\x05\x12*\n" +
+	"&LOGIN_CHECK_DISTINCT_USERS_PER_ADDRESS\x10\x06\x12\x17\n" +
+	"\x13LOGIN_CHECK_SCANNER\x10\a\x12\"\n" +
+	"\x1eLOGIN_CHECK_NEW_CLIENT_NETWORK\x10\bBmZkgithub.com/GoogleCloudPlatform/alloydb-omni-samples/experimental/anomaly-detection/v2/common/proto;commonpbb\x06proto3"
 
-var file_v2_common_proto_model_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_v2_common_proto_model_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_v2_common_proto_model_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
 var file_v2_common_proto_model_proto_goTypes = []any{
-	(*TrafficDeviationModel)(nil),           // 0: experimental.anomaly_detection.v2.common.proto.TrafficDeviationModel
-	(*TrafficDeviationTrainingConfig)(nil),  // 1: experimental.anomaly_detection.v2.common.proto.TrafficDeviationTrainingConfig
-	(*TrafficDeviationScenario)(nil),        // 2: experimental.anomaly_detection.v2.common.proto.TrafficDeviationScenario
-	(*CycleBucketKey)(nil),                  // 3: experimental.anomaly_detection.v2.common.proto.CycleBucketKey
-	(*VolumetricBaseline)(nil),              // 4: experimental.anomaly_detection.v2.common.proto.VolumetricBaseline
-	(*VolumetricBaselineEntry)(nil),         // 5: experimental.anomaly_detection.v2.common.proto.VolumetricBaselineEntry
-	(*CycleConfig)(nil),                     // 6: experimental.anomaly_detection.v2.common.proto.CycleConfig
-	(*VolumetricSpikeModel)(nil),            // 7: experimental.anomaly_detection.v2.common.proto.VolumetricSpikeModel
-	(*VolumetricSpikeTrainingConfig)(nil),   // 8: experimental.anomaly_detection.v2.common.proto.VolumetricSpikeTrainingConfig
-	(*VolumetricSpikeScenario)(nil),         // 9: experimental.anomaly_detection.v2.common.proto.VolumetricSpikeScenario
-	(*TemporalSilentBucketEntry)(nil),       // 10: experimental.anomaly_detection.v2.common.proto.TemporalSilentBucketEntry
-	(*TemporalDeviationModel)(nil),          // 11: experimental.anomaly_detection.v2.common.proto.TemporalDeviationModel
-	(*TemporalDeviationTrainingConfig)(nil), // 12: experimental.anomaly_detection.v2.common.proto.TemporalDeviationTrainingConfig
-	(*TemporalDeviationScenario)(nil),       // 13: experimental.anomaly_detection.v2.common.proto.TemporalDeviationScenario
-	(*ModelMetadata)(nil),                   // 14: experimental.anomaly_detection.v2.common.proto.ModelMetadata
-	(*Model)(nil),                           // 15: experimental.anomaly_detection.v2.common.proto.Model
-	nil,                                     // 16: experimental.anomaly_detection.v2.common.proto.TrafficDeviationModel.AnomalyScoresEntry
-	(*durationpb.Duration)(nil),             // 17: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),           // 18: google.protobuf.Timestamp
+	(LoginWindowSignal)(0),                  // 0: experimental.anomaly_detection.v2.common.proto.LoginWindowSignal
+	(LoginCheck)(0),                         // 1: experimental.anomaly_detection.v2.common.proto.LoginCheck
+	(*TrafficDeviationModel)(nil),           // 2: experimental.anomaly_detection.v2.common.proto.TrafficDeviationModel
+	(*TrafficDeviationTrainingConfig)(nil),  // 3: experimental.anomaly_detection.v2.common.proto.TrafficDeviationTrainingConfig
+	(*TrafficDeviationScenario)(nil),        // 4: experimental.anomaly_detection.v2.common.proto.TrafficDeviationScenario
+	(*CycleBucketKey)(nil),                  // 5: experimental.anomaly_detection.v2.common.proto.CycleBucketKey
+	(*VolumetricBaseline)(nil),              // 6: experimental.anomaly_detection.v2.common.proto.VolumetricBaseline
+	(*VolumetricBaselineEntry)(nil),         // 7: experimental.anomaly_detection.v2.common.proto.VolumetricBaselineEntry
+	(*CycleConfig)(nil),                     // 8: experimental.anomaly_detection.v2.common.proto.CycleConfig
+	(*VolumetricSpikeModel)(nil),            // 9: experimental.anomaly_detection.v2.common.proto.VolumetricSpikeModel
+	(*VolumetricSpikeTrainingConfig)(nil),   // 10: experimental.anomaly_detection.v2.common.proto.VolumetricSpikeTrainingConfig
+	(*VolumetricSpikeScenario)(nil),         // 11: experimental.anomaly_detection.v2.common.proto.VolumetricSpikeScenario
+	(*TemporalSilentBucketEntry)(nil),       // 12: experimental.anomaly_detection.v2.common.proto.TemporalSilentBucketEntry
+	(*TemporalDeviationModel)(nil),          // 13: experimental.anomaly_detection.v2.common.proto.TemporalDeviationModel
+	(*TemporalDeviationTrainingConfig)(nil), // 14: experimental.anomaly_detection.v2.common.proto.TemporalDeviationTrainingConfig
+	(*TemporalDeviationScenario)(nil),       // 15: experimental.anomaly_detection.v2.common.proto.TemporalDeviationScenario
+	(*SeenClientAddress)(nil),               // 16: experimental.anomaly_detection.v2.common.proto.SeenClientAddress
+	(*SeenDbUser)(nil),                      // 17: experimental.anomaly_detection.v2.common.proto.SeenDbUser
+	(*HourlyCountStats)(nil),                // 18: experimental.anomaly_detection.v2.common.proto.HourlyCountStats
+	(*LoginProfileModel)(nil),               // 19: experimental.anomaly_detection.v2.common.proto.LoginProfileModel
+	(*LoginProfileTrainingConfig)(nil),      // 20: experimental.anomaly_detection.v2.common.proto.LoginProfileTrainingConfig
+	(*LoginWindowConfig)(nil),               // 21: experimental.anomaly_detection.v2.common.proto.LoginWindowConfig
+	(*LoginWindowStats)(nil),                // 22: experimental.anomaly_detection.v2.common.proto.LoginWindowStats
+	(*LoginSeenCheckConfig)(nil),            // 23: experimental.anomaly_detection.v2.common.proto.LoginSeenCheckConfig
+	(*LoginNetworkCheckConfig)(nil),         // 24: experimental.anomaly_detection.v2.common.proto.LoginNetworkCheckConfig
+	(*LoginOddHourCheckConfig)(nil),         // 25: experimental.anomaly_detection.v2.common.proto.LoginOddHourCheckConfig
+	(*LoginWindowCheckConfig)(nil),          // 26: experimental.anomaly_detection.v2.common.proto.LoginWindowCheckConfig
+	(*LoginDetectionConfig)(nil),            // 27: experimental.anomaly_detection.v2.common.proto.LoginDetectionConfig
+	(*LoginProfileScenario)(nil),            // 28: experimental.anomaly_detection.v2.common.proto.LoginProfileScenario
+	(*ModelMetadata)(nil),                   // 29: experimental.anomaly_detection.v2.common.proto.ModelMetadata
+	(*Model)(nil),                           // 30: experimental.anomaly_detection.v2.common.proto.Model
+	nil,                                     // 31: experimental.anomaly_detection.v2.common.proto.TrafficDeviationModel.AnomalyScoresEntry
+	(*durationpb.Duration)(nil),             // 32: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),           // 33: google.protobuf.Timestamp
 }
 var file_v2_common_proto_model_proto_depIdxs = []int32{
-	16, // 0: experimental.anomaly_detection.v2.common.proto.TrafficDeviationModel.anomaly_scores:type_name -> experimental.anomaly_detection.v2.common.proto.TrafficDeviationModel.AnomalyScoresEntry
-	0,  // 1: experimental.anomaly_detection.v2.common.proto.TrafficDeviationScenario.model_data:type_name -> experimental.anomaly_detection.v2.common.proto.TrafficDeviationModel
-	1,  // 2: experimental.anomaly_detection.v2.common.proto.TrafficDeviationScenario.config:type_name -> experimental.anomaly_detection.v2.common.proto.TrafficDeviationTrainingConfig
-	3,  // 3: experimental.anomaly_detection.v2.common.proto.VolumetricBaselineEntry.key:type_name -> experimental.anomaly_detection.v2.common.proto.CycleBucketKey
-	4,  // 4: experimental.anomaly_detection.v2.common.proto.VolumetricBaselineEntry.value:type_name -> experimental.anomaly_detection.v2.common.proto.VolumetricBaseline
-	17, // 5: experimental.anomaly_detection.v2.common.proto.CycleConfig.bucket_duration:type_name -> google.protobuf.Duration
-	17, // 6: experimental.anomaly_detection.v2.common.proto.CycleConfig.cycle_duration:type_name -> google.protobuf.Duration
-	5,  // 7: experimental.anomaly_detection.v2.common.proto.VolumetricSpikeModel.entries:type_name -> experimental.anomaly_detection.v2.common.proto.VolumetricBaselineEntry
-	6,  // 8: experimental.anomaly_detection.v2.common.proto.VolumetricSpikeModel.cycle_config:type_name -> experimental.anomaly_detection.v2.common.proto.CycleConfig
-	6,  // 9: experimental.anomaly_detection.v2.common.proto.VolumetricSpikeTrainingConfig.cycle_config:type_name -> experimental.anomaly_detection.v2.common.proto.CycleConfig
-	7,  // 10: experimental.anomaly_detection.v2.common.proto.VolumetricSpikeScenario.model_data:type_name -> experimental.anomaly_detection.v2.common.proto.VolumetricSpikeModel
-	8,  // 11: experimental.anomaly_detection.v2.common.proto.VolumetricSpikeScenario.config:type_name -> experimental.anomaly_detection.v2.common.proto.VolumetricSpikeTrainingConfig
-	3,  // 12: experimental.anomaly_detection.v2.common.proto.TemporalSilentBucketEntry.key:type_name -> experimental.anomaly_detection.v2.common.proto.CycleBucketKey
-	10, // 13: experimental.anomaly_detection.v2.common.proto.TemporalDeviationModel.entries:type_name -> experimental.anomaly_detection.v2.common.proto.TemporalSilentBucketEntry
-	6,  // 14: experimental.anomaly_detection.v2.common.proto.TemporalDeviationModel.cycle_config:type_name -> experimental.anomaly_detection.v2.common.proto.CycleConfig
-	6,  // 15: experimental.anomaly_detection.v2.common.proto.TemporalDeviationTrainingConfig.cycle_config:type_name -> experimental.anomaly_detection.v2.common.proto.CycleConfig
-	11, // 16: experimental.anomaly_detection.v2.common.proto.TemporalDeviationScenario.model_data:type_name -> experimental.anomaly_detection.v2.common.proto.TemporalDeviationModel
-	12, // 17: experimental.anomaly_detection.v2.common.proto.TemporalDeviationScenario.config:type_name -> experimental.anomaly_detection.v2.common.proto.TemporalDeviationTrainingConfig
-	18, // 18: experimental.anomaly_detection.v2.common.proto.ModelMetadata.training_time:type_name -> google.protobuf.Timestamp
-	18, // 19: experimental.anomaly_detection.v2.common.proto.ModelMetadata.data_start_time:type_name -> google.protobuf.Timestamp
-	18, // 20: experimental.anomaly_detection.v2.common.proto.ModelMetadata.data_end_time:type_name -> google.protobuf.Timestamp
-	2,  // 21: experimental.anomaly_detection.v2.common.proto.Model.traffic_deviation:type_name -> experimental.anomaly_detection.v2.common.proto.TrafficDeviationScenario
-	9,  // 22: experimental.anomaly_detection.v2.common.proto.Model.volumetric_spike:type_name -> experimental.anomaly_detection.v2.common.proto.VolumetricSpikeScenario
-	13, // 23: experimental.anomaly_detection.v2.common.proto.Model.temporal_deviation:type_name -> experimental.anomaly_detection.v2.common.proto.TemporalDeviationScenario
-	14, // 24: experimental.anomaly_detection.v2.common.proto.Model.metadata:type_name -> experimental.anomaly_detection.v2.common.proto.ModelMetadata
-	25, // [25:25] is the sub-list for method output_type
-	25, // [25:25] is the sub-list for method input_type
-	25, // [25:25] is the sub-list for extension type_name
-	25, // [25:25] is the sub-list for extension extendee
-	0,  // [0:25] is the sub-list for field type_name
+	31, // 0: experimental.anomaly_detection.v2.common.proto.TrafficDeviationModel.anomaly_scores:type_name -> experimental.anomaly_detection.v2.common.proto.TrafficDeviationModel.AnomalyScoresEntry
+	2,  // 1: experimental.anomaly_detection.v2.common.proto.TrafficDeviationScenario.model_data:type_name -> experimental.anomaly_detection.v2.common.proto.TrafficDeviationModel
+	3,  // 2: experimental.anomaly_detection.v2.common.proto.TrafficDeviationScenario.config:type_name -> experimental.anomaly_detection.v2.common.proto.TrafficDeviationTrainingConfig
+	5,  // 3: experimental.anomaly_detection.v2.common.proto.VolumetricBaselineEntry.key:type_name -> experimental.anomaly_detection.v2.common.proto.CycleBucketKey
+	6,  // 4: experimental.anomaly_detection.v2.common.proto.VolumetricBaselineEntry.value:type_name -> experimental.anomaly_detection.v2.common.proto.VolumetricBaseline
+	32, // 5: experimental.anomaly_detection.v2.common.proto.CycleConfig.bucket_duration:type_name -> google.protobuf.Duration
+	32, // 6: experimental.anomaly_detection.v2.common.proto.CycleConfig.cycle_duration:type_name -> google.protobuf.Duration
+	7,  // 7: experimental.anomaly_detection.v2.common.proto.VolumetricSpikeModel.entries:type_name -> experimental.anomaly_detection.v2.common.proto.VolumetricBaselineEntry
+	8,  // 8: experimental.anomaly_detection.v2.common.proto.VolumetricSpikeModel.cycle_config:type_name -> experimental.anomaly_detection.v2.common.proto.CycleConfig
+	8,  // 9: experimental.anomaly_detection.v2.common.proto.VolumetricSpikeTrainingConfig.cycle_config:type_name -> experimental.anomaly_detection.v2.common.proto.CycleConfig
+	9,  // 10: experimental.anomaly_detection.v2.common.proto.VolumetricSpikeScenario.model_data:type_name -> experimental.anomaly_detection.v2.common.proto.VolumetricSpikeModel
+	10, // 11: experimental.anomaly_detection.v2.common.proto.VolumetricSpikeScenario.config:type_name -> experimental.anomaly_detection.v2.common.proto.VolumetricSpikeTrainingConfig
+	5,  // 12: experimental.anomaly_detection.v2.common.proto.TemporalSilentBucketEntry.key:type_name -> experimental.anomaly_detection.v2.common.proto.CycleBucketKey
+	12, // 13: experimental.anomaly_detection.v2.common.proto.TemporalDeviationModel.entries:type_name -> experimental.anomaly_detection.v2.common.proto.TemporalSilentBucketEntry
+	8,  // 14: experimental.anomaly_detection.v2.common.proto.TemporalDeviationModel.cycle_config:type_name -> experimental.anomaly_detection.v2.common.proto.CycleConfig
+	8,  // 15: experimental.anomaly_detection.v2.common.proto.TemporalDeviationTrainingConfig.cycle_config:type_name -> experimental.anomaly_detection.v2.common.proto.CycleConfig
+	13, // 16: experimental.anomaly_detection.v2.common.proto.TemporalDeviationScenario.model_data:type_name -> experimental.anomaly_detection.v2.common.proto.TemporalDeviationModel
+	14, // 17: experimental.anomaly_detection.v2.common.proto.TemporalDeviationScenario.config:type_name -> experimental.anomaly_detection.v2.common.proto.TemporalDeviationTrainingConfig
+	33, // 18: experimental.anomaly_detection.v2.common.proto.SeenClientAddress.first_seen:type_name -> google.protobuf.Timestamp
+	33, // 19: experimental.anomaly_detection.v2.common.proto.SeenClientAddress.last_seen:type_name -> google.protobuf.Timestamp
+	33, // 20: experimental.anomaly_detection.v2.common.proto.SeenDbUser.first_seen:type_name -> google.protobuf.Timestamp
+	33, // 21: experimental.anomaly_detection.v2.common.proto.SeenDbUser.last_seen:type_name -> google.protobuf.Timestamp
+	16, // 22: experimental.anomaly_detection.v2.common.proto.LoginProfileModel.seen_client_addresses:type_name -> experimental.anomaly_detection.v2.common.proto.SeenClientAddress
+	17, // 23: experimental.anomaly_detection.v2.common.proto.LoginProfileModel.seen_db_users:type_name -> experimental.anomaly_detection.v2.common.proto.SeenDbUser
+	18, // 24: experimental.anomaly_detection.v2.common.proto.LoginProfileModel.successful_logins_per_hour:type_name -> experimental.anomaly_detection.v2.common.proto.HourlyCountStats
+	18, // 25: experimental.anomaly_detection.v2.common.proto.LoginProfileModel.failed_logins_per_hour:type_name -> experimental.anomaly_detection.v2.common.proto.HourlyCountStats
+	18, // 26: experimental.anomaly_detection.v2.common.proto.LoginProfileModel.dropped_connections_per_hour:type_name -> experimental.anomaly_detection.v2.common.proto.HourlyCountStats
+	22, // 27: experimental.anomaly_detection.v2.common.proto.LoginProfileModel.window_stats:type_name -> experimental.anomaly_detection.v2.common.proto.LoginWindowStats
+	21, // 28: experimental.anomaly_detection.v2.common.proto.LoginProfileTrainingConfig.windows:type_name -> experimental.anomaly_detection.v2.common.proto.LoginWindowConfig
+	0,  // 29: experimental.anomaly_detection.v2.common.proto.LoginWindowConfig.signal:type_name -> experimental.anomaly_detection.v2.common.proto.LoginWindowSignal
+	32, // 30: experimental.anomaly_detection.v2.common.proto.LoginWindowConfig.window:type_name -> google.protobuf.Duration
+	21, // 31: experimental.anomaly_detection.v2.common.proto.LoginWindowStats.window:type_name -> experimental.anomaly_detection.v2.common.proto.LoginWindowConfig
+	32, // 32: experimental.anomaly_detection.v2.common.proto.LoginWindowCheckConfig.window:type_name -> google.protobuf.Duration
+	23, // 33: experimental.anomaly_detection.v2.common.proto.LoginDetectionConfig.new_client_address:type_name -> experimental.anomaly_detection.v2.common.proto.LoginSeenCheckConfig
+	23, // 34: experimental.anomaly_detection.v2.common.proto.LoginDetectionConfig.new_db_user:type_name -> experimental.anomaly_detection.v2.common.proto.LoginSeenCheckConfig
+	25, // 35: experimental.anomaly_detection.v2.common.proto.LoginDetectionConfig.odd_hour:type_name -> experimental.anomaly_detection.v2.common.proto.LoginOddHourCheckConfig
+	26, // 36: experimental.anomaly_detection.v2.common.proto.LoginDetectionConfig.failed_login_burst:type_name -> experimental.anomaly_detection.v2.common.proto.LoginWindowCheckConfig
+	26, // 37: experimental.anomaly_detection.v2.common.proto.LoginDetectionConfig.failed_logins_per_address:type_name -> experimental.anomaly_detection.v2.common.proto.LoginWindowCheckConfig
+	26, // 38: experimental.anomaly_detection.v2.common.proto.LoginDetectionConfig.distinct_users_per_address:type_name -> experimental.anomaly_detection.v2.common.proto.LoginWindowCheckConfig
+	26, // 39: experimental.anomaly_detection.v2.common.proto.LoginDetectionConfig.scanner:type_name -> experimental.anomaly_detection.v2.common.proto.LoginWindowCheckConfig
+	24, // 40: experimental.anomaly_detection.v2.common.proto.LoginDetectionConfig.new_client_network:type_name -> experimental.anomaly_detection.v2.common.proto.LoginNetworkCheckConfig
+	19, // 41: experimental.anomaly_detection.v2.common.proto.LoginProfileScenario.model_data:type_name -> experimental.anomaly_detection.v2.common.proto.LoginProfileModel
+	20, // 42: experimental.anomaly_detection.v2.common.proto.LoginProfileScenario.config:type_name -> experimental.anomaly_detection.v2.common.proto.LoginProfileTrainingConfig
+	33, // 43: experimental.anomaly_detection.v2.common.proto.ModelMetadata.training_time:type_name -> google.protobuf.Timestamp
+	33, // 44: experimental.anomaly_detection.v2.common.proto.ModelMetadata.data_start_time:type_name -> google.protobuf.Timestamp
+	33, // 45: experimental.anomaly_detection.v2.common.proto.ModelMetadata.data_end_time:type_name -> google.protobuf.Timestamp
+	4,  // 46: experimental.anomaly_detection.v2.common.proto.Model.traffic_deviation:type_name -> experimental.anomaly_detection.v2.common.proto.TrafficDeviationScenario
+	11, // 47: experimental.anomaly_detection.v2.common.proto.Model.volumetric_spike:type_name -> experimental.anomaly_detection.v2.common.proto.VolumetricSpikeScenario
+	15, // 48: experimental.anomaly_detection.v2.common.proto.Model.temporal_deviation:type_name -> experimental.anomaly_detection.v2.common.proto.TemporalDeviationScenario
+	28, // 49: experimental.anomaly_detection.v2.common.proto.Model.login_profile:type_name -> experimental.anomaly_detection.v2.common.proto.LoginProfileScenario
+	29, // 50: experimental.anomaly_detection.v2.common.proto.Model.metadata:type_name -> experimental.anomaly_detection.v2.common.proto.ModelMetadata
+	51, // [51:51] is the sub-list for method output_type
+	51, // [51:51] is the sub-list for method input_type
+	51, // [51:51] is the sub-list for extension type_name
+	51, // [51:51] is the sub-list for extension extendee
+	0,  // [0:51] is the sub-list for field type_name
 }
 
 func init() { file_v2_common_proto_model_proto_init() }
@@ -1800,23 +3775,25 @@ func file_v2_common_proto_model_proto_init() {
 	if File_v2_common_proto_model_proto != nil {
 		return
 	}
-	file_v2_common_proto_model_proto_msgTypes[15].OneofWrappers = []any{
+	file_v2_common_proto_model_proto_msgTypes[28].OneofWrappers = []any{
 		(*Model_TrafficDeviation)(nil),
 		(*Model_VolumetricSpike)(nil),
 		(*Model_TemporalDeviation)(nil),
+		(*Model_LoginProfile)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_v2_common_proto_model_proto_rawDesc), len(file_v2_common_proto_model_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   17,
+			NumEnums:      2,
+			NumMessages:   30,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_v2_common_proto_model_proto_goTypes,
 		DependencyIndexes: file_v2_common_proto_model_proto_depIdxs,
+		EnumInfos:         file_v2_common_proto_model_proto_enumTypes,
 		MessageInfos:      file_v2_common_proto_model_proto_msgTypes,
 	}.Build()
 	File_v2_common_proto_model_proto = out.File
