@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math/big"
 	"math/rand"
 	"net/netip"
 	"testing"
@@ -11,45 +12,45 @@ func TestNewIPRangeSampler(t *testing.T) {
 		name          string
 		cidrRange     string
 		wantPrefix    string
-		wantHostCount int64
+		wantHostCount string
 		wantErr       bool
 	}{
 		{
 			name:          "slash_24_excludes_network_and_broadcast",
 			cidrRange:     "129.97.134.0/24",
 			wantPrefix:    "129.97.134.0/24",
-			wantHostCount: 254,
+			wantHostCount: "254",
 		},
 		{
 			name:          "slash_30_has_two_hosts",
 			cidrRange:     "10.0.0.0/30",
 			wantPrefix:    "10.0.0.0/30",
-			wantHostCount: 2,
+			wantHostCount: "2",
 		},
 		{
 			name:          "slash_31_uses_both_addresses",
 			cidrRange:     "10.0.0.0/31",
 			wantPrefix:    "10.0.0.0/31",
-			wantHostCount: 2,
+			wantHostCount: "2",
 		},
 		{
 			name:          "slash_32_single_address",
 			cidrRange:     "10.0.0.7/32",
 			wantPrefix:    "10.0.0.7/32",
-			wantHostCount: 1,
+			wantHostCount: "1",
 		},
 		{
 			name:          "slash_0_whole_ipv4_space",
 			cidrRange:     "0.0.0.0/0",
 			wantPrefix:    "0.0.0.0/0",
-			wantHostCount: 1<<32 - 2,
+			wantHostCount: "4294967294",
 		},
 		{
 			// Host bits set: treated as the enclosing network.
 			name:          "host_bits_set_are_masked",
 			cidrRange:     "129.97.134.77/24",
 			wantPrefix:    "129.97.134.0/24",
-			wantHostCount: 254,
+			wantHostCount: "254",
 		},
 		{
 			name:      "not_a_cidr_range",
@@ -72,8 +73,44 @@ func TestNewIPRangeSampler(t *testing.T) {
 			wantErr:   true,
 		},
 		{
-			name:      "ipv6_not_supported",
-			cidrRange: "2001:db8::/64",
+			name:          "ipv6_slash_64_excludes_zero_host",
+			cidrRange:     "2001:db8::/64",
+			wantPrefix:    "2001:db8::/64",
+			wantHostCount: "18446744073709551615",
+		},
+		{
+			name:          "ipv6_slash_126_has_three_hosts",
+			cidrRange:     "2001:db8::/126",
+			wantPrefix:    "2001:db8::/126",
+			wantHostCount: "3",
+		},
+		{
+			name:          "ipv6_slash_127_uses_both_addresses",
+			cidrRange:     "2001:db8::/127",
+			wantPrefix:    "2001:db8::/127",
+			wantHostCount: "2",
+		},
+		{
+			name:          "ipv6_slash_128_single_address",
+			cidrRange:     "2001:db8::7/128",
+			wantPrefix:    "2001:db8::7/128",
+			wantHostCount: "1",
+		},
+		{
+			name:          "ipv6_slash_0_whole_ipv6_space",
+			cidrRange:     "::/0",
+			wantPrefix:    "::/0",
+			wantHostCount: "340282366920938463463374607431768211455",
+		},
+		{
+			name:          "ipv6_host_bits_set_are_masked",
+			cidrRange:     "2001:db8::abcd/64",
+			wantPrefix:    "2001:db8::/64",
+			wantHostCount: "18446744073709551615",
+		},
+		{
+			name:      "ipv6_prefix_length_out_of_range",
+			cidrRange: "2001:db8::/129",
 			wantErr:   true,
 		},
 		{
@@ -99,8 +136,8 @@ func TestNewIPRangeSampler(t *testing.T) {
 			if got := sampler.Prefix().String(); got != test.wantPrefix {
 				t.Errorf("NewIPRangeSampler(%q).Prefix() = %s, want %s", test.cidrRange, got, test.wantPrefix)
 			}
-			if got := sampler.HostCount(); got != test.wantHostCount {
-				t.Errorf("NewIPRangeSampler(%q).HostCount() = %d, want %d", test.cidrRange, got, test.wantHostCount)
+			if got := sampler.HostCount().String(); got != test.wantHostCount {
+				t.Errorf("NewIPRangeSampler(%q).HostCount() = %s, want %s", test.cidrRange, got, test.wantHostCount)
 			}
 		})
 	}
@@ -153,6 +190,44 @@ func TestIPRangeSamplerSample(t *testing.T) {
 			numSamples:         1000,
 			forbiddenAddresses: []string{"0.0.0.0", "255.255.255.255"},
 		},
+		{
+			name:               "ipv6_slash_64_stays_in_range_and_skips_zero_host",
+			cidrRange:          "2001:db8::/64",
+			numSamples:         20000,
+			forbiddenAddresses: []string{"2001:db8::"},
+		},
+		{
+			name:               "ipv6_slash_126_returns_only_its_three_hosts",
+			cidrRange:          "2001:db8::/126",
+			numSamples:         1000,
+			forbiddenAddresses: []string{"2001:db8::"},
+			wantAllAddresses:   []string{"2001:db8::1", "2001:db8::2", "2001:db8::3"},
+		},
+		{
+			name:             "ipv6_slash_127_returns_both_addresses",
+			cidrRange:        "2001:db8::/127",
+			numSamples:       1000,
+			wantAllAddresses: []string{"2001:db8::", "2001:db8::1"},
+		},
+		{
+			name:             "ipv6_slash_128_always_returns_its_address",
+			cidrRange:        "2001:db8::7/128",
+			numSamples:       100,
+			wantAllAddresses: []string{"2001:db8::7"},
+		},
+		{
+			// Host bits cross the boundary between the two 64-bit halves.
+			name:               "ipv6_slash_60_crosses_64_bit_boundary",
+			cidrRange:          "2001:db8:0:10::/60",
+			numSamples:         20000,
+			forbiddenAddresses: []string{"2001:db8:0:10::"},
+		},
+		{
+			name:               "whole_ipv6_space",
+			cidrRange:          "::/0",
+			numSamples:         1000,
+			forbiddenAddresses: []string{"::"},
+		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -197,24 +272,26 @@ func TestIPRangeSamplerSampleCoversWholeRange(t *testing.T) {
 	for i := 0; i < 5000; i++ {
 		sampledAddresses[sampler.Sample(rng)] = true
 	}
-	if int64(len(sampledAddresses)) != sampler.HostCount() {
+	if big.NewInt(int64(len(sampledAddresses))).Cmp(sampler.HostCount()) != 0 {
 		t.Errorf("Sample() returned %d distinct addresses, want all %d hosts", len(sampledAddresses), sampler.HostCount())
 	}
 }
 
 func TestIPRangeSamplerSampleIsDeterministicForSeed(t *testing.T) {
-	sampler, err := NewIPRangeSampler("129.97.134.0/24")
-	if err != nil {
-		t.Fatalf("NewIPRangeSampler() error = %v", err)
-	}
-	firstRng := rand.New(rand.NewSource(99))
-	secondRng := rand.New(rand.NewSource(99))
+	for _, cidrRange := range []string{"129.97.134.0/24", "2001:db8::/64"} {
+		sampler, err := NewIPRangeSampler(cidrRange)
+		if err != nil {
+			t.Fatalf("NewIPRangeSampler(%q) error = %v", cidrRange, err)
+		}
+		firstRng := rand.New(rand.NewSource(99))
+		secondRng := rand.New(rand.NewSource(99))
 
-	for i := 0; i < 100; i++ {
-		firstAddress := sampler.Sample(firstRng)
-		secondAddress := sampler.Sample(secondRng)
-		if firstAddress != secondAddress {
-			t.Fatalf("sample %d: got %s and %s from the same seed, want identical", i, firstAddress, secondAddress)
+		for i := 0; i < 100; i++ {
+			firstAddress := sampler.Sample(firstRng)
+			secondAddress := sampler.Sample(secondRng)
+			if firstAddress != secondAddress {
+				t.Fatalf("%s sample %d: got %s and %s from the same seed, want identical", cidrRange, i, firstAddress, secondAddress)
+			}
 		}
 	}
 }

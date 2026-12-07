@@ -1701,7 +1701,8 @@ type ClientAddressPool struct {
 	state protoimpl.MessageState `protogen:"hybrid.v1"`
 	// Exact addresses, e.g. "10.0.0.12".
 	Addresses []string `protobuf:"bytes,1,rep,name=addresses,proto3" json:"addresses,omitempty"`
-	// Ranges a random address is drawn from, e.g. "203.0.113.0/24".
+	// Ranges a random address is drawn from, IPv4 or IPv6, e.g. "203.0.113.0/24"
+	// or "2001:db8::/64".
 	CidrRanges    []string `protobuf:"bytes,2,rep,name=cidr_ranges,json=cidrRanges,proto3" json:"cidr_ranges,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1759,7 +1760,8 @@ type ClientAddressPool_builder struct {
 
 	// Exact addresses, e.g. "10.0.0.12".
 	Addresses []string
-	// Ranges a random address is drawn from, e.g. "203.0.113.0/24".
+	// Ranges a random address is drawn from, IPv4 or IPv6, e.g. "203.0.113.0/24"
+	// or "2001:db8::/64".
 	CidrRanges []string
 }
 
