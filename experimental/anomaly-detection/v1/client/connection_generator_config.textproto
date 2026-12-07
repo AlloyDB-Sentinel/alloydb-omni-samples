@@ -559,7 +559,10 @@ connection_sampling {
   }
 
   # Attacker: stolen credentials. A known user logs in successfully from an
-  # address that user has never used.
+  # outside network that nobody in the company has ever used (192.0.2.0/24).
+  # A known user on a new address inside a known network is normal, e.g. a new
+  # laptop, and is covered by "bob-new-laptop" above. The difference is the
+  # network, not the new address alone.
   client_profiles {
     profile_name: "stolen-credentials"
     client_address_pool {

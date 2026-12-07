@@ -1618,8 +1618,10 @@ func (b0 DatabaseUser_builder) Build() *DatabaseUser {
 	return m0
 }
 
-// A range of UTC hours. Wraps past midnight when hour_start > hour_end,
-// e.g. hour_start: 22 hour_end: 6 covers 22:00 to 05:59.
+// A time of day that repeats every day, as a range of UTC hours. This is a
+// clock range, not a length of time, so it is not a google.protobuf.Duration
+// or an ISO 8601 duration. Wraps past midnight when hour_start > hour_end,
+// e.g. hour_start: 22 hour_end: 6 covers 22:00 to 05:59 every day.
 type HourWindow struct {
 	state protoimpl.MessageState `protogen:"hybrid.v1"`
 	// First hour included, in [0, 23].
