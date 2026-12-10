@@ -169,7 +169,11 @@ func (s *NGramWindowScorer) Score(actions []string) (*predictionpb.WindowScore, 
 	}
 	tokens := make([]string, len(actions))
 	for i, a := range actions {
-		tokens[i] = common.ActionType(a)
+		token, err := common.ParseActionType(a)
+		if err != nil {
+			return nil, fmt.Errorf("action %d: %w", i, err)
+		}
+		tokens[i] = token
 		if tokens[i] == "" {
 			return nil, fmt.Errorf("%w: empty action", common.ErrInvalidArgument)
 		}
@@ -284,11 +288,15 @@ func (s *NGramWindowScorer) ScoreFile(ctx context.Context, path string) (*predic
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		if common.ActionType(entry.GetNormalizedQueryTemplate()) == "" {
+		action, err := common.ParseActionType(entry.GetNormalizedQueryTemplate())
+		if err != nil {
+			return fmt.Errorf("record %d: %w", total, err)
+		}
+		if action == "" {
 			return fmt.Errorf("%w: empty action at record %d", common.ErrInvalidArgument, total)
 		}
 		total++
-		actions = append(actions, common.ActionType(entry.GetNormalizedQueryTemplate()))
+		actions = append(actions, action)
 		if len(actions) == s.windowLength {
 			window, err := s.Score(actions)
 			if err != nil {

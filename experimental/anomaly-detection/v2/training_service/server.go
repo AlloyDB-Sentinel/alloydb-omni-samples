@@ -146,17 +146,15 @@ func (s *trainingServer) TrainModels(ctx context.Context, req *trainingpb.TrainM
 	// Ingest logs and train all models in a single pass
 	trainLogPath := common.ResolvePath(req.GetTrainLogPath())
 	err := common.IngestBinProtoStream(ctx, trainLogPath, func(entry *auditpb.AuditLogEntry) error {
-		for _, trainer := range trainers {
-			if _, ok := trainer.(*service.NGramHistogramTrainer); ok && common.ActionType(entry.GetNormalizedQueryTemplate()) == "" {
-				return fmt.Errorf("%w: histogram training requires nonempty normalized query templates", common.ErrInvalidArgument)
-			}
-		}
 		features, err := common.Extract(entry)
 		if err != nil {
 			return err
 		}
 		for _, t := range trainers {
 			t.Count(features)
+			if trainer, ok := t.(*service.NGramHistogramTrainer); ok && trainer.Err() != nil {
+				return trainer.Err()
+			}
 		}
 		return nil
 	})

@@ -19,6 +19,7 @@ import (
 // Count and BuildModel do not support concurrent calls.
 type NGramHistogramTrainer struct {
 	maxN              int
+	countErr          error
 	counts            []map[common.NGramKey]int64
 	window            []string
 	total             int64
@@ -83,6 +84,18 @@ func NewNGramHistogramTrainer(maxN, windowLength int) (*NGramHistogramTrainer, e
 }
 
 func (t *NGramHistogramTrainer) Count(feature common.ExtractedLogFeatures) {
+	if t.countErr != nil {
+		return
+	}
+	action, err := common.ParseActionType(feature.QueryTemplate)
+	if err != nil {
+		t.countErr = err
+		return
+	}
+	if action == "" {
+		t.countErr = fmt.Errorf("%w: histogram training requires nonempty normalized query templates", common.ErrInvalidArgument)
+		return
+	}
 	t.total++
 	t.actionsInWindow++
 	if feature.TimestampMs < t.minTimestampMs {
@@ -91,7 +104,7 @@ func (t *NGramHistogramTrainer) Count(feature common.ExtractedLogFeatures) {
 	if feature.TimestampMs > t.maxTimestampMs {
 		t.maxTimestampMs = feature.TimestampMs
 	}
-	t.window = append(t.window, common.ActionType(feature.QueryTemplate))
+	t.window = append(t.window, action)
 	if len(t.window) > t.maxN {
 		t.window = t.window[1:]
 	}
@@ -119,7 +132,14 @@ func (t *NGramHistogramTrainer) Count(feature common.ExtractedLogFeatures) {
 	}
 }
 
+// Err reports the first invalid input supplied to Count. No model is built
+// after such an error; the Trainer interface itself has no error return.
+func (t *NGramHistogramTrainer) Err() error { return t.countErr }
+
 func (t *NGramHistogramTrainer) BuildModel() *modelpb.Model {
+	if t.countErr != nil {
+		return nil
+	}
 	data := &modelpb.NGramHistogramModel{}
 	data.SetCompleteWindows(t.completeWindows)
 	data.SetTrailingActions(int64(t.actionsInWindow))

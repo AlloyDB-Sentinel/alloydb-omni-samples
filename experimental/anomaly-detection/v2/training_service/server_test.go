@@ -319,3 +319,28 @@ func TestNewTrainingServerAndPusher(t *testing.T) {
 		}
 	})
 }
+
+func TestNGramTrainingRPCRejectsMalformedSQL(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "invalid.binproto")
+	f, err := os.Create(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entry := &modelpb.AuditLogEntry{}
+	entry.SetNormalizedQueryTemplate("DELETE FROM")
+	if _, err := protodelim.MarshalTo(f, entry); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+	cfg := &modelpb.NGramHistogramTrainingConfig{}
+	cfg.SetMaxN(3)
+	cfg.SetWindowLength(100)
+	trainingConfig := &trainingpb.ModelTrainingConfig{}
+	trainingConfig.SetNgramHistogramConfig(cfg)
+	server := NewTrainingServer(nil)
+	if _, err := server.TrainModels(context.Background(), newReq(path, trainingConfig)); status.Code(err) != codes.InvalidArgument {
+		t.Fatalf("malformed SQL should return InvalidArgument: %v", err)
+	}
+}

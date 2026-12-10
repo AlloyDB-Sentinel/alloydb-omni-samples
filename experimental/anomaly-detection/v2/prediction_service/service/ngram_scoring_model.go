@@ -56,7 +56,12 @@ func (m *NGramScoringModel) Predict(entry *modelpb.AuditLogEntry) *modelpb.Anoma
 	}
 	finding := generateAnomalyFinding(entry, false, notScoredConfidence)
 	finding.SetWindowComplete(false)
-	action := common.ActionType(features.QueryTemplate)
+	action, err := common.ParseActionType(features.QueryTemplate)
+	if err != nil {
+		m.buffer = m.buffer[:0]
+		m.lastScoreErr = err
+		return finding
+	}
 	if action == "" {
 		return finding
 	}

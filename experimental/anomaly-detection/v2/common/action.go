@@ -1,105 +1,125 @@
 package common
 
-import "strings"
+import (
+	"fmt"
+	"strings"
+	"sync"
 
-// ActionType is the n-gram alphabet: the uppercase SQL command, independent of
-// table, columns, predicates, and values. Already-tokenized inputs are accepted.
-// WITH uses the outer command, not commands inside its CTE bodies. EXPLAIN stays
-// EXPLAIN; CREATE/ALTER/DROP are not split into object subtypes.
-// Inputs represent one statement/action, as in the audit-log entry contract.
+	pg "github.com/pganalyze/pg_query_go/v6"
+	wasm "github.com/wasilibs/go-pgquery"
+)
+
+const actionCacheCapacity = 4096
+const maxCachedActionQueryBytes = 1024
+
+var actionCache = struct {
+	sync.RWMutex
+	tokens map[string]string
+}{tokens: make(map[string]string)}
+
+// ActionType returns the uppercase action token, or empty for empty/invalid SQL.
+// Call ParseActionType when invalid SQL must be distinguished from empty input.
 func ActionType(query string) string {
-	i := 0
-	first := nextActionWord(query, &i)
-	if first != "WITH" {
-		return first
-	}
-	depth := 0
-	for i < len(query) {
-		word := nextActionWord(query, &i)
-		switch word {
-		case "(":
-			depth++
-		case ")":
-			depth--
-		case "SELECT", "INSERT", "UPDATE", "DELETE", "MERGE":
-			if depth == 0 {
-				return word
-			}
-		case ";":
-			return "WITH"
-		}
-	}
-	return "WITH"
+	action, _ := ParseActionType(query)
+	return action
 }
 
-// Skip comments and quoted material so neither can introduce a command or
-// change parenthesis depth. Dollar quoting covers PostgreSQL CTE expressions.
-func nextActionWord(query string, i *int) string {
-	for *i < len(query) {
-		rest := query[*i:]
-		switch {
-		case strings.HasPrefix(rest, "--"):
-			if end := strings.IndexAny(rest, "\r\n"); end >= 0 {
-				*i += end + 1
-			} else {
-				*i = len(query)
-			}
-		case strings.HasPrefix(rest, "/*"):
-			*i += 2
-			depth := 1
-			for *i < len(query) && depth > 0 {
-				switch {
-				case strings.HasPrefix(query[*i:], "/*"):
-					depth++
-					*i += 2
-				case strings.HasPrefix(query[*i:], "*/"):
-					depth--
-					*i += 2
-				default:
-					*i += 1
-				}
-			}
-		case rest[0] == '\'' || rest[0] == '"':
-			quote := rest[0]
-			escaped := quote == '\'' && *i > 0 && (query[*i-1] == 'E' || query[*i-1] == 'e')
-			*i += 1
-			for *i < len(query) {
-				c := query[*i]
-				*i += 1
-				if escaped && c == '\\' && *i < len(query) {
-					*i += 1
-					continue
-				}
-				if c == quote {
-					if *i < len(query) && query[*i] == quote {
-						*i += 1
-					} else {
-						break
-					}
-				}
-			}
-		case rest[0] == '$':
-			end := strings.IndexByte(rest[1:], '$')
-			if end >= 0 && !strings.ContainsAny(rest[1:end+1], " \t\r\n()'\"") {
-				tag := rest[:end+2]
-				if close := strings.Index(rest[len(tag):], tag); close >= 0 {
-					*i += len(tag)*2 + close
-					continue
-				}
-			}
-			*i += 1
-		case strings.ContainsRune(" \t\r\n\f\v", rune(rest[0])):
-			*i += 1
-		case strings.ContainsRune("();,", rune(rest[0])):
-			*i += 1
-			return rest[:1]
-		default:
-			start := *i
-			for *i < len(query) && !strings.ContainsRune(" \t\r\n\f\v();,'\"", rune(query[*i])) && !strings.HasPrefix(query[*i:], "/*") && !strings.HasPrefix(query[*i:], "--") {
-				*i += 1
-			}
-			return strings.ToUpper(query[start:*i])
+// ParseActionType defines the n-gram alphabet independently of tables and values.
+// WITH uses its outer command; EXPLAIN remains EXPLAIN. Atomic labels (including
+// legacy synthetic labels) pass through. Inputs must contain at most one SQL
+// statement. Go-format %v placeholders are accepted in normalized templates.
+// The cache retains at most 4096 queries of at most 1024 bytes each; it is shared
+// safely across training and prediction. Only successful classifications cache.
+func ParseActionType(query string) (string, error) {
+	q := strings.TrimSpace(query)
+	if q == "" {
+		return "", nil
+	}
+	if isActionToken(q) {
+		return strings.ToUpper(q), nil
+	}
+	actionCache.RLock()
+	action, ok := actionCache.tokens[q]
+	actionCache.RUnlock()
+	if ok {
+		return action, nil
+	}
+	action, err := parseActionType(q)
+	if err != nil {
+		return "", fmt.Errorf("%w: cannot classify SQL action: %v", ErrInvalidArgument, err)
+	}
+	if len(q) <= maxCachedActionQueryBytes {
+		actionCache.Lock()
+		if len(actionCache.tokens) >= actionCacheCapacity {
+			clear(actionCache.tokens)
+		}
+		actionCache.tokens[strings.Clone(q)] = action
+		actionCache.Unlock()
+	}
+	return action, nil
+}
+
+func isActionToken(q string) bool {
+	if q == "" {
+		return false
+	}
+	for _, c := range q {
+		if !(c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '_' || c == '|' || c == '\x00') {
+			return false
 		}
 	}
-	return ""
+	return true
+}
+
+func parseActionType(query string) (string, error) {
+	q := strings.TrimSpace(query)
+	tree, err := wasm.Parse(q)
+	if err != nil && strings.Contains(q, "%v") {
+		q = strings.ReplaceAll(q, "%v", "__ngram_placeholder__")
+		tree, err = wasm.Parse(q)
+	}
+	if err != nil {
+		return "", err
+	}
+	if len(tree.GetStmts()) == 0 {
+		return "", nil
+	}
+	if len(tree.GetStmts()) != 1 {
+		return "", fmt.Errorf("expected one statement per audit action")
+	}
+	scan, err := wasm.Scan(q)
+	if err != nil {
+		return "", err
+	}
+	first := ""
+	for _, t := range scan.GetTokens() {
+		token := q[t.GetStart():t.GetEnd()]
+		if token == ";" || t.GetToken() == pg.Token_SQL_COMMENT || t.GetToken() == pg.Token_C_COMMENT {
+			continue
+		}
+		first = strings.ToUpper(token)
+		break
+	}
+	node := tree.GetStmts()[0].GetStmt()
+	if first == "(" && node.GetSelectStmt() != nil {
+		return "SELECT", nil
+	}
+	if first != "WITH" {
+		// Detach the short token from the input query before buffering/caching.
+		return strings.Clone(first), nil
+	}
+	switch {
+	case node.GetSelectStmt() != nil:
+		return "SELECT", nil
+	case node.GetInsertStmt() != nil:
+		return "INSERT", nil
+	case node.GetUpdateStmt() != nil:
+		return "UPDATE", nil
+	case node.GetDeleteStmt() != nil:
+		return "DELETE", nil
+	case node.GetMergeStmt() != nil:
+		return "MERGE", nil
+	default:
+		return "", fmt.Errorf("unhandled outer WITH statement")
+	}
 }

@@ -422,3 +422,18 @@ func TestTenGramCountsAndStatisticsDoNotTruncate(t *testing.T) {
 		t.Fatal("tenth tokens were not distinguished")
 	}
 }
+
+func TestNGramHistogramRejectsInvalidSQL(t *testing.T) {
+	for _, query := range []string{"DELETE FROM", "SELECT 1; DELETE FROM orders", "/* only comment */", ""} {
+		trainer, err := NewNGramHistogramTrainer(3, 100)
+		if err != nil {
+			t.Fatal(err)
+		}
+		trainer.Count(common.ExtractedLogFeatures{QueryTemplate: "SELECT 1"})
+		trainer.Count(common.ExtractedLogFeatures{QueryTemplate: query})
+		trainer.Count(common.ExtractedLogFeatures{QueryTemplate: "SELECT 2"})
+		if trainer.Err() == nil || trainer.BuildModel() != nil {
+			t.Fatalf("invalid input %q must prevent building a model", query)
+		}
+	}
+}
