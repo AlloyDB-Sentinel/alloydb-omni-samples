@@ -22,7 +22,7 @@ import (
 // precondition in Predict) is purely additive: it must NOT alter the behavior
 // of the window-oriented RPCs. These tests drive the same CalibrateWindows /
 // ScoreWindows paths exercised by TestWindowCalibrationAndValidationRPC (in
-// window_server_test.go) with deterministic action streams and assert concrete,
+// ngram_window_server_test.go) with deterministic action streams and assert concrete,
 // stable outcomes. They reuse writeWindowLogs rather than redeclaring it.
 //
 // Validates: Requirements 7.1, 7.2, 7.3, 7.4

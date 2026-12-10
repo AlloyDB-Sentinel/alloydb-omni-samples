@@ -29,11 +29,11 @@ import (
 // Every new top-level symbol is prefixed with "Wiring" so it cannot collide
 // with symbols authored by sibling test tasks in this same package main.
 // Shared helpers (createTestLogFile, makeSingleLogPredictRequest, etc.) and the
-// trainer-based baseline construction from window_server_test.go are reused,
+// trainer-based baseline construction from ngram_window_server_test.go are reused,
 // never redeclared.
 
 // wiringNGramBaseline builds an uncalibrated NgramHistogram baseline model via
-// the training package, mirroring window_server_test.go
+// the training package, mirroring ngram_window_server_test.go
 // (TestWindowCalibrationAndValidationRPC). maxN=3, windowLength=4, and 8
 // repeated actions yield two complete training windows, which the scorer
 // construction requires. An uncalibrated baseline still constructs a usable
@@ -53,7 +53,7 @@ func wiringNGramBaseline(t *testing.T) *modelpb.Model {
 
 // wiringCalibratedNGramModelPath builds the baseline on disk, then calibrates it
 // through the CalibrateWindows RPC (the same flow exercised by
-// window_server_test.go), returning the path to the calibrated model file. A
+// ngram_window_server_test.go), returning the path to the calibrated model file. A
 // calibrated model is required so the Predict path can score real windows.
 func wiringCalibratedNGramModelPath(ctx context.Context, t *testing.T, dir string) string {
 	t.Helper()

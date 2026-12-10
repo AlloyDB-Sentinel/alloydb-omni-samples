@@ -36,7 +36,7 @@ func predictRPCCalibratedModelPath(ctx context.Context, t *testing.T, dir string
 	}
 	// A repeating A,A,B,B pattern yields a well-formed baseline whose complete
 	// A,A,B,B windows score as normal and whose novel-action windows score as
-	// anomalous once calibrated (mirrors window_server_test.go).
+	// anomalous once calibrated (mirrors ngram_window_server_test.go).
 	for _, a := range []string{"A", "A", "B", "B", "A", "A", "B", "B"} {
 		trainer.Count(common.ExtractedLogFeatures{QueryTemplate: a})
 	}

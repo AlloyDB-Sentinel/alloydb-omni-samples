@@ -39,7 +39,7 @@ type predictionServerPredictor interface {
 }
 
 // bufResetCalibratedModelPath builds a calibrated NgramHistogram model on disk
-// following window_server_test.go's calibration pipeline (trainer -> baseline ->
+// following ngram_window_server_test.go's calibration pipeline (trainer -> baseline ->
 // CalibrateWindows RPC) and returns the on-disk path of the calibrated model.
 //
 // windowLength is fixed at bufResetWindowLength (small) so generated batch
