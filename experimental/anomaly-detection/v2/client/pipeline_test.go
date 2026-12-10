@@ -30,7 +30,11 @@ func TestMarkovPipeline(t *testing.T) {
 	if testing.Short() {
 		t.Skip("end-to-end test builds and starts local services")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+	timeout := 3 * time.Minute
+	if os.Getenv("MARKOV_E2E_EXTENDED") == "1" {
+		timeout = 10 * time.Minute
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	dir := t.TempDir()
 	binDir := filepath.Join(dir, "bin")
@@ -54,15 +58,18 @@ func TestMarkovPipeline(t *testing.T) {
 	}
 	trainingAddr := startPipelineServer(t, ctx, filepath.Join(binDir, "training_service"), "--model_dir="+models)
 	predictionAddr := startPipelineServer(t, ctx, filepath.Join(binDir, "prediction_service"), "--models_dir="+models)
-	scenarios := []string{"deterministic_known_answer"}
-	for _, profile := range []string{"standard_user", "maintenance_user", "service_usage", "analytics", "batch_etl", "read_replica", "bursty_api", "noisy_client", "oltp_app"} {
-		for _, seed := range []int{42, 142, 242} {
-			scenarios = append(scenarios, fmt.Sprintf("%s_seed_%d", profile, seed))
-		}
-	}
-	for _, scenario := range scenarios {
-		t.Run(scenario, func(t *testing.T) {
-			config := pipelineExperiment(t, moduleRoot, scenario)
+	for _, tc := range pipelineCases(os.Getenv("MARKOV_E2E_EXTENDED") == "1") {
+		t.Run(tc.name, func(t *testing.T) {
+			scenario := tc.name
+			sqlFixture := tc.queries[0] != ""
+			config := pipelineExperiment(t, moduleRoot, tc.configScenario())
+			if tc.maxN != 0 {
+				config.GetTrainingConfig().SetMaxN(int32(tc.maxN))
+				config.GetTrainingConfig().SetWindowLength(int32(tc.windowLength))
+				config.SetTrainingActions(20000)
+				config.SetCalibrationActions(20000)
+				config.SetValidationActions(20100) // Exactly 201 anomalies; width 800 leaves 100 trailing actions.
+			}
 			caseDir := t.TempDir()
 			if artifacts := os.Getenv("MARKOV_E2E_ARTIFACT_DIR"); artifacts != "" {
 				artifacts, err = filepath.Abs(artifacts)
@@ -79,22 +86,19 @@ func TestMarkovPipeline(t *testing.T) {
 				t.Logf("Retained test artifacts: %s", caseDir)
 			}
 			graphPath := config.GetGeneratorConfigPath()
-			if scenario == "deterministic_known_answer" {
+			if scenario == "deterministic_known_answer" || sqlFixture {
 				graphPath = filepath.Join(caseDir, "normal.textproto")
-				graph := `markov_sampling {
- nodes { id:"a" template:{normalized_query_template:"A"}
- completion_time:{fixed:{nanos:1000000}}
- edges:{destination_id:"a" weight:0} edges:{destination_id:"b" weight:1} }
- nodes { id:"b" template:{normalized_query_template:"B"}
- completion_time:{fixed:{nanos:1000000}} edges:{destination_id:"a" weight:1} }
- start:{node_id:"a"}
-}`
+				a, b := "A", "B"
+				if sqlFixture {
+					a, b = tc.queries[0], tc.queries[1]
+				}
+				graph := pipelineFixedGraph(a, b)
 				if err := os.WriteFile(graphPath, []byte(graph), 0644); err != nil {
 					t.Fatal(err)
 				}
 				config.SetGeneratorConfigPath(graphPath)
 				anomalyPath := filepath.Join(caseDir, "repeat-a.textproto")
-				anomalyGraph := `markov_sampling { nodes { id:"a" template { normalized_query_template:"A" } completion_time { fixed { nanos:1000000 } } edges { destination_id:"a" weight:1 } } start { node_id:"a" } }`
+				anomalyGraph := fmt.Sprintf(`markov_sampling { nodes { id:"a" template { %s } completion_time { fixed { nanos:1000000 } } edges { destination_id:"a" weight:1 } } start { node_id:"a" } }`, pipelineTemplateConfig(a))
 				if err := os.WriteFile(anomalyPath, []byte(anomalyGraph), 0644); err != nil {
 					t.Fatal(err)
 				}
@@ -126,13 +130,16 @@ func TestMarkovPipeline(t *testing.T) {
 			evaluation := &clientpb.WindowEvaluationReport{}
 			readPipelineProto(t, filepath.Join(out, "validation_evaluation.json"), evaluation, true)
 			verifyPipelineReference(t, out, config, baseline, calibrated, scores, evaluation)
-			if scenario == "deterministic_known_answer" && (evaluation.GetTruePositives() != 4 || evaluation.GetTrueNegatives() != 16 || evaluation.GetFalsePositives() != 0 || evaluation.GetFalseNegatives() != 0 || evaluation.GetAnomalousActions() != 103 || evaluation.GetTrailingAnomalousActions() != 3 || evaluation.GetDetectedSegments() != 2 || evaluation.GetScoredSegments() != 2) {
+			if (scenario == "deterministic_known_answer" || sqlFixture) && (evaluation.GetTruePositives() != 4 || evaluation.GetTrueNegatives() != 16 || evaluation.GetFalsePositives() != 0 || evaluation.GetFalseNegatives() != 0 || evaluation.GetAnomalousActions() != 103 || evaluation.GetTrailingAnomalousActions() != 3 || evaluation.GetDetectedSegments() != 2 || evaluation.GetScoredSegments() != 2) {
 				t.Fatalf("known-answer classification failed: %v", evaluation)
 			}
 			modelPath := filepath.Join(out, "calibrated_histogram.bin")
 			before, err := os.ReadFile(modelPath)
 			if err != nil {
 				t.Fatal(err)
+			}
+			if sqlFixture {
+				verifyPipelinePredictionRPC(t, ctx, trainingAddr, predictionAddr, out, scores, config.GetTrainingConfig())
 			}
 			validationPath := filepath.Join(out, "validation", "logs.binproto")
 			only := filepath.Join(out, "validation-only")

@@ -1,4 +1,4 @@
-.PHONY: build test test-race proto
+.PHONY: build test test-integration test-race proto
 
 PROTO_FILES := \
 	v1/generator/proto/audit_log_entry.proto \
@@ -14,16 +14,19 @@ PROTO_FILES := \
 
 build:
 	mkdir -p bin
-	go build -o bin/generator ./v1/generator/src
-	go build -o bin/training-service ./v2/training_service
-	go build -o bin/prediction-service ./v2/prediction_service
-	go build -o bin/client ./v2/client
+	CGO_ENABLED=0 go build -o bin/generator ./v1/generator/src
+	CGO_ENABLED=0 go build -o bin/training-service ./v2/training_service
+	CGO_ENABLED=0 go build -o bin/prediction-service ./v2/prediction_service
+	CGO_ENABLED=0 go build -o bin/client ./v2/client
 
 test:
-	go test ./v2/... ./v1/generator/...
+	CGO_ENABLED=0 go test ./v2/... ./v1/generator/...
+
+test-integration:
+	CGO_ENABLED=0 MARKOV_E2E_EXTENDED=1 go test ./v2/client -run '^TestMarkovPipeline$$' -count=1 -timeout=12m
 
 test-race:
-	MARKOV_E2E_RACE=1 go test -race ./v2/... ./v1/generator/...
+	CGO_ENABLED=1 MARKOV_E2E_RACE=1 go test -race ./v2/... ./v1/generator/...
 
 proto:
 	protoc -I . --go_out=. --go_opt=paths=source_relative \

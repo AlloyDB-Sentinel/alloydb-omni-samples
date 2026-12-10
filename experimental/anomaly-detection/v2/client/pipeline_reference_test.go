@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"slices"
 	"sort"
+	"strings"
 	"testing"
 
 	"github.com/GoogleCloudPlatform/alloydb-omni-samples/experimental/anomaly-detection/v2/common"
@@ -27,13 +28,44 @@ func pipelineRecords(t *testing.T, path string) ([]*modelpb.AuditLogEntry, []str
 	var actions []string
 	err := common.IngestBinProtoStream(context.Background(), path, func(e *modelpb.AuditLogEntry) error {
 		entries = append(entries, e)
-		actions = append(actions, common.ActionType(e.GetNormalizedQueryTemplate()))
+		expected := pipelineReferenceAction(t, e.GetNormalizedQueryTemplate())
+		actual, err := common.ParseActionType(e.GetNormalizedQueryTemplate())
+		if err != nil || actual != expected {
+			t.Fatalf("action parser: SQL %q got %q, want %q: %v", e.GetNormalizedQueryTemplate(), actual, expected, err)
+		}
+		actions = append(actions, expected)
 		return nil
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	return entries, actions
+}
+
+// This is a fixture oracle, not a general SQL parser. These generated profiles
+// have literal command prefixes and the known-answer graph uses A/B labels.
+// Unknown prefixes fail explicitly so new fixture syntax needs a stated answer.
+// The numerical reference never derives its tokens from the production parser.
+func pipelineReferenceAction(t *testing.T, query string) string {
+	t.Helper()
+	switch query {
+	case "/* leading */ WITH c AS (SELECT ') UPDATE' AS marker) DELETE FROM sessions WHERE id=%v":
+		return "DELETE"
+	case "-- leading\nSELECT $tag$ DELETE ) $tag$":
+		return "SELECT"
+	}
+	words := strings.Fields(query)
+	if len(words) == 0 {
+		t.Fatal("empty SQL in pipeline fixture")
+	}
+	action := strings.ToUpper(words[0])
+	switch action {
+	case "SELECT", "INSERT", "UPDATE", "DELETE", "CREATE", "ALTER", "DROP", "VACUUM", "TRUNCATE", "GRANT", "EXPLAIN", "A", "B":
+		return action
+	default:
+		t.Fatalf("pipeline fixture needs an explicit expected action for %q", query)
+		return ""
+	}
 }
 
 // These references deliberately use full slices/JSON tuple keys rather than
@@ -203,8 +235,8 @@ func verifyPipelineReference(t *testing.T, out string, config *clientpb.MarkovEx
 		}
 	}
 	vocabulary := map[string]bool{}
-	for _, a := range training {
-		vocabulary[a] = true
+	for _, entry := range trainingEntries {
+		vocabulary[entry.GetNormalizedQueryTemplate()] = true
 	}
 	injections := config.GetInjections()
 	if config.GetIndependentAnomalies() != nil {
@@ -420,7 +452,7 @@ func verifyPipelineReference(t *testing.T, out string, config *clientpb.MarkovEx
 			t.Fatal("incorrect evaluation metric or undefined-metric handling")
 		}
 	}
-	summary := map[string]any{"independent_reference_passed": true, "normal_profile_config": config.GetGeneratorConfigPath(), "normal_profile_source_matches_snapshot": true, "scoring_version": scores.GetScoringVersion(), "standard_deviation_floor_count": pipelineFloor(config), "training_actions": len(training), "calibration_actions": len(calibration), "validation_actions": len(validation), "window_length": width, "max_mean_error": maxMeanError, "max_variance_error": maxVarianceError, "max_standardized_score_error": maxDistanceError, "threshold_error": thresholdError, "confusion": map[string]int64{"TP": tp, "FP": fp, "TN": tn, "FN": fn}, "scored_segments": scoredSegments, "detected_segments": detectedSegments, "trailing_anomalous_actions": expectedAnomalies - scoredAnomalies}
+	summary := map[string]any{"independent_reference_passed": true, "independent_action_token_reference_passed": true, "max_n": maxN, "normal_profile_config": config.GetGeneratorConfigPath(), "normal_profile_source_matches_snapshot": true, "scoring_version": scores.GetScoringVersion(), "standard_deviation_floor_count": pipelineFloor(config), "training_actions": len(training), "calibration_actions": len(calibration), "validation_actions": len(validation), "window_length": width, "max_mean_error": maxMeanError, "max_variance_error": maxVarianceError, "max_standardized_score_error": maxDistanceError, "threshold_error": thresholdError, "confusion": map[string]int64{"TP": tp, "FP": fp, "TN": tn, "FN": fn}, "scored_segments": scoredSegments, "detected_segments": detectedSegments, "trailing_anomalous_actions": expectedAnomalies - scoredAnomalies}
 	encoded, _ := json.MarshalIndent(summary, "", "  ")
 	if err := os.WriteFile(filepath.Join(out, "reference_verification.json"), append(encoded, '\n'), 0644); err != nil {
 		t.Fatal(err)
